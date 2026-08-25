@@ -1,0 +1,158 @@
+import { useState, useEffect } from 'react';
+import { Plus, Pencil, Trash2, CheckCircle, X } from 'lucide-react';
+import { getSkills, createSkill, updateSkill, deleteSkill } from '../../services/api';
+
+const categories = [
+  { value: 'frontend', label: 'Frontend' },
+  { value: 'backend', label: 'Backend' },
+  { value: 'database', label: 'Database' },
+  { value: 'tools', label: 'Tools & DevOps' },
+  { value: 'other', label: 'Other' },
+];
+
+const emptySkill = { name: '', category: 'frontend', order: 0 };
+
+export default function SkillsManager() {
+  const [skills, setSkills] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [form, setForm] = useState(emptySkill);
+  const [editingId, setEditingId] = useState(null);
+  const [showForm, setShowForm] = useState(false);
+
+  const load = () => {
+    getSkills()
+      .then((res) => setSkills(res.data))
+      .finally(() => setLoading(false));
+  };
+
+  useEffect(load, []);
+
+  const resetForm = () => {
+    setForm(emptySkill);
+    setEditingId(null);
+    setShowForm(false);
+  };
+
+  const handleEdit = (skill) => {
+    setForm({ name: skill.name, category: skill.category, order: skill.order || 0 });
+    setEditingId(skill._id);
+    setShowForm(true);
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (editingId) {
+      await updateSkill(editingId, form);
+    } else {
+      await createSkill(form);
+    }
+    resetForm();
+    load();
+  };
+
+  const handleDelete = async (id) => {
+    if (!confirm('Delete this skill?')) return;
+    await deleteSkill(id);
+    load();
+  };
+
+  if (loading) return <p className="text-gray-500">Loading skills...</p>;
+
+  return (
+    <div>
+      <div className="flex items-center justify-between mb-6">
+        <div>
+          <h2 className="text-xl font-bold">Skills</h2>
+          <p className="text-gray-500 text-sm">Add and manage your tech stack.</p>
+        </div>
+        <button
+          type="button"
+          onClick={() => { resetForm(); setShowForm(true); }}
+          className="btn-primary text-sm"
+        >
+          <Plus size={16} />
+          Add Skill
+        </button>
+      </div>
+
+      {showForm && (
+        <form onSubmit={handleSubmit} className="card p-4 mb-6 flex flex-wrap gap-3 items-end">
+          <div className="flex-1 min-w-[140px]">
+            <label className="block text-xs text-gray-400 mb-1">Name</label>
+            <input
+              value={form.name}
+              onChange={(e) => setForm({ ...form, name: e.target.value })}
+              required
+              className="input-field"
+            />
+          </div>
+          <div className="w-40">
+            <label className="block text-xs text-gray-400 mb-1">Category</label>
+            <select
+              value={form.category}
+              onChange={(e) => setForm({ ...form, category: e.target.value })}
+              className="input-field"
+            >
+              {categories.map((c) => (
+                <option key={c.value} value={c.value}>{c.label}</option>
+              ))}
+            </select>
+          </div>
+          <div className="w-20">
+            <label className="block text-xs text-gray-400 mb-1">Order</label>
+            <input
+              type="number"
+              value={form.order}
+              onChange={(e) => setForm({ ...form, order: Number(e.target.value) })}
+              className="input-field"
+            />
+          </div>
+          <button type="submit" className="btn-primary text-sm py-2">
+            <CheckCircle size={16} />
+            {editingId ? 'Update' : 'Add'}
+          </button>
+          <button type="button" onClick={resetForm} className="btn-outline text-sm py-2">
+            <X size={16} />
+          </button>
+        </form>
+      )}
+
+      <div className="card overflow-hidden">
+        <table className="w-full text-sm">
+          <thead>
+            <tr className="border-b border-white/10 text-gray-400 text-left">
+              <th className="p-3 font-medium">Name</th>
+              <th className="p-3 font-medium">Category</th>
+              <th className="p-3 font-medium">Order</th>
+              <th className="p-3 font-medium w-24">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {skills.map((skill) => (
+              <tr key={skill._id} className="border-b border-white/5 hover:bg-white/[0.02]">
+                <td className="p-3">{skill.name}</td>
+                <td className="p-3 capitalize text-gray-400">{skill.category}</td>
+                <td className="p-3 text-gray-400">{skill.order}</td>
+                <td className="p-3">
+                  <div className="flex gap-1">
+                    <button type="button" onClick={() => handleEdit(skill)} className="p-1.5 text-gray-400 hover:text-accent">
+                      <Pencil size={15} />
+                    </button>
+                    <button type="button" onClick={() => handleDelete(skill._id)} className="p-1.5 text-gray-400 hover:text-red-400">
+                      <Trash2 size={15} />
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            ))}
+            {skills.length === 0 && (
+              <tr>
+                <td colSpan={4} className="p-6 text-center text-gray-500">No skills yet. Add your first one.</td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
