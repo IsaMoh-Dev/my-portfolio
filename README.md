@@ -39,10 +39,8 @@ mern-portfolio/
 │       ├── hooks/          # useFetch
 │       ├── pages/          # Portfolio + Admin pages
 │       └── services/       # Axios API client
-├── .ebextensions/
-├── Procfile                # AWS process declaration
 ├── package.json            # Root scripts
-└── render.yaml             # Render.com blueprint (alternative)
+└── Procfile                # AWS Elastic Beanstalk process declaration
 ```
 
 ---
@@ -164,8 +162,6 @@ eb create portfolio-prod \
 
 ### Step 4 — Set environment variables
 
-Set all required variables through the AWS console or CLI:
-
 ```bash
 eb setenv \
   NODE_ENV=production \
@@ -186,11 +182,7 @@ eb deploy
 
 ### Step 6 — Verify
 
-```bash
-eb open
-```
-
-Check the health endpoint first:
+Check the health endpoint:
 ```
 https://your-eb-url.elasticbeanstalk.com/api/health
 ```
@@ -202,19 +194,13 @@ Expected response:
 
 ### Step 7 — Seed the database (first deploy only)
 
-Connect to your Atlas cluster and run the seeder locally pointing at production:
+Run the seeder locally pointing at your Atlas cluster:
 
 ```bash
 MONGODB_URI="mongodb+srv://..." NODE_ENV=development npm run seed
 ```
 
 > `NODE_ENV=development` is required — the seed script blocks in production unless you pass `--force`.
-
----
-
-## Deploying to Render (alternative)
-
-A `render.yaml` blueprint is included. Push to GitHub, create a new Render Blueprint from the repo, then set the environment variables listed in `backend/.env.example` in the Render dashboard.
 
 ---
 
