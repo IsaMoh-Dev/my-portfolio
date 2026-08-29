@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Plus, Pencil, Trash2, CheckCircle, X } from 'lucide-react';
+import { Plus, Pencil, Trash2, CheckCircle, X, AlertCircle } from 'lucide-react';
 import { getProjects, createProject, updateProject, deleteProject } from '../../services/api';
 
 const emptyProject = {
@@ -16,13 +16,17 @@ const emptyProject = {
 export default function ProjectsManager() {
   const [projects, setProjects] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
   const [form, setForm] = useState(emptyProject);
   const [editingId, setEditingId] = useState(null);
   const [showForm, setShowForm] = useState(false);
+  const [saving, setSaving] = useState(false);
 
   const load = () => {
+    setError('');
     getProjects()
       .then((res) => setProjects(res.data))
+      .catch(() => setError('Failed to load projects. Please try again.'))
       .finally(() => setLoading(false));
   };
 
@@ -32,6 +36,7 @@ export default function ProjectsManager() {
     setForm(emptyProject);
     setEditingId(null);
     setShowForm(false);
+    setError('');
   };
 
   const handleEdit = (project) => {
@@ -47,27 +52,41 @@ export default function ProjectsManager() {
     });
     setEditingId(project._id);
     setShowForm(true);
+    setError('');
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setSaving(true);
+    setError('');
     const payload = {
       ...form,
       techStack: form.techStack.split(',').map((t) => t.trim()).filter(Boolean),
     };
-    if (editingId) {
-      await updateProject(editingId, payload);
-    } else {
-      await createProject(payload);
+    try {
+      if (editingId) {
+        await updateProject(editingId, payload);
+      } else {
+        await createProject(payload);
+      }
+      resetForm();
+      load();
+    } catch (err) {
+      setError(err.response?.data?.message || 'Failed to save project.');
+    } finally {
+      setSaving(false);
     }
-    resetForm();
-    load();
   };
 
   const handleDelete = async (id) => {
     if (!confirm('Delete this project?')) return;
-    await deleteProject(id);
-    load();
+    setError('');
+    try {
+      await deleteProject(id);
+      load();
+    } catch {
+      setError('Failed to delete project.');
+    }
   };
 
   if (loading) return <p className="text-gray-500">Loading projects...</p>;
@@ -77,7 +96,7 @@ export default function ProjectsManager() {
       <div className="flex items-center justify-between mb-6">
         <div>
           <h2 className="text-xl font-bold">Projects</h2>
-          <p className="text-gray-500 text-sm">Add projects when you deploy them.</p>
+          <p className="text-gray-500 text-sm">Manage your portfolio projects.</p>
         </div>
         <button
           type="button"
@@ -89,50 +108,95 @@ export default function ProjectsManager() {
         </button>
       </div>
 
+      {error && (
+        <div className="flex items-center gap-2 text-sm px-3 py-2 rounded-lg bg-red-500/10 text-red-400 mb-4">
+          <AlertCircle size={16} />
+          {error}
+        </div>
+      )}
+
       {showForm && (
         <form onSubmit={handleSubmit} className="card p-5 mb-6 space-y-4">
           <div className="grid sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-xs text-gray-400 mb-1">Title</label>
-              <input value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} required className="input-field" />
+              <input
+                value={form.title}
+                onChange={(e) => setForm({ ...form, title: e.target.value })}
+                required
+                className="input-field"
+              />
             </div>
             <div>
               <label className="block text-xs text-gray-400 mb-1">Image URL</label>
-              <input value={form.image} onChange={(e) => setForm({ ...form, image: e.target.value })} className="input-field" />
+              <input
+                value={form.image}
+                onChange={(e) => setForm({ ...form, image: e.target.value })}
+                className="input-field"
+              />
             </div>
           </div>
           <div>
             <label className="block text-xs text-gray-400 mb-1">Description</label>
-            <textarea value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} required rows={3} className="input-field resize-none" />
+            <textarea
+              value={form.description}
+              onChange={(e) => setForm({ ...form, description: e.target.value })}
+              required
+              rows={3}
+              className="input-field resize-none"
+            />
           </div>
           <div>
             <label className="block text-xs text-gray-400 mb-1">Tech Stack (comma-separated)</label>
-            <input value={form.techStack} onChange={(e) => setForm({ ...form, techStack: e.target.value })} placeholder="React, Node.js, MongoDB" className="input-field" />
+            <input
+              value={form.techStack}
+              onChange={(e) => setForm({ ...form, techStack: e.target.value })}
+              placeholder="React, Node.js, MongoDB"
+              className="input-field"
+            />
           </div>
           <div className="grid sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-xs text-gray-400 mb-1">Live URL</label>
-              <input value={form.liveUrl} onChange={(e) => setForm({ ...form, liveUrl: e.target.value })} className="input-field" />
+              <input
+                value={form.liveUrl}
+                onChange={(e) => setForm({ ...form, liveUrl: e.target.value })}
+                className="input-field"
+              />
             </div>
             <div>
               <label className="block text-xs text-gray-400 mb-1">GitHub URL</label>
-              <input value={form.githubUrl} onChange={(e) => setForm({ ...form, githubUrl: e.target.value })} className="input-field" />
+              <input
+                value={form.githubUrl}
+                onChange={(e) => setForm({ ...form, githubUrl: e.target.value })}
+                className="input-field"
+              />
             </div>
           </div>
           <div className="flex items-center gap-6">
             <div className="w-24">
               <label className="block text-xs text-gray-400 mb-1">Order</label>
-              <input type="number" value={form.order} onChange={(e) => setForm({ ...form, order: Number(e.target.value) })} className="input-field" />
+              <input
+                type="number"
+                value={form.order}
+                onChange={(e) => setForm({ ...form, order: Number(e.target.value) })}
+                className="input-field"
+              />
             </div>
-            <label className="flex items-center gap-2 text-sm text-gray-300 mt-4">
-              <input type="checkbox" checked={form.featured} onChange={(e) => setForm({ ...form, featured: e.target.checked })} className="rounded" />
+            <label className="flex items-center gap-2 text-sm text-gray-300 mt-4 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={form.featured}
+                onChange={(e) => setForm({ ...form, featured: e.target.checked })}
+                className="rounded"
+              />
               Featured
             </label>
           </div>
           <div className="flex gap-2">
-            <button type="submit" className="btn-primary text-sm">
+            <button type="submit" disabled={saving} className="btn-primary text-sm">
               <CheckCircle size={16} />
-              {editingId ? 'Update Project' : 'Add Project'}
+              {saving ? 'Saving...' : editingId ? 'Update Project' : 'Add Project'}
             </button>
             <button type="button" onClick={resetForm} className="btn-outline text-sm">
               <X size={16} />
@@ -145,20 +209,39 @@ export default function ProjectsManager() {
       <div className="space-y-3">
         {projects.map((project) => (
           <div key={project._id} className="card p-4 flex items-start justify-between gap-4">
-            <div>
-              <h3 className="font-medium">{project.title}</h3>
+            <div className="min-w-0">
+              <div className="flex items-center gap-2">
+                <h3 className="font-medium truncate">{project.title}</h3>
+                {project.featured && (
+                  <span className="text-xs px-1.5 py-0.5 rounded bg-accent/15 text-accent shrink-0">
+                    Featured
+                  </span>
+                )}
+              </div>
               <p className="text-sm text-gray-500 mt-1 line-clamp-1">{project.description}</p>
               <div className="flex flex-wrap gap-1.5 mt-2">
                 {project.techStack?.map((t) => (
-                  <span key={t} className="text-xs px-2 py-0.5 rounded bg-white/5 text-gray-400">{t}</span>
+                  <span key={t} className="text-xs px-2 py-0.5 rounded bg-white/5 text-gray-400">
+                    {t}
+                  </span>
                 ))}
               </div>
             </div>
             <div className="flex gap-1 shrink-0">
-              <button type="button" onClick={() => handleEdit(project)} className="p-1.5 text-gray-400 hover:text-accent">
+              <button
+                type="button"
+                onClick={() => handleEdit(project)}
+                className="p-1.5 text-gray-400 hover:text-accent"
+                title="Edit project"
+              >
                 <Pencil size={15} />
               </button>
-              <button type="button" onClick={() => handleDelete(project._id)} className="p-1.5 text-gray-400 hover:text-red-400">
+              <button
+                type="button"
+                onClick={() => handleDelete(project._id)}
+                className="p-1.5 text-gray-400 hover:text-red-400"
+                title="Delete project"
+              >
                 <Trash2 size={15} />
               </button>
             </div>

@@ -24,7 +24,7 @@ export default function ProfileForm() {
   useEffect(() => {
     getProfile()
       .then((res) => {
-        const p = res.data;
+        const p = res.data ?? {};
         setForm({
           name: p.name || '',
           title: p.title || '',
@@ -73,7 +73,7 @@ export default function ProfileForm() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setSaving(true);
-    setStatus({});
+    setStatus({ type: '', message: '' });
     try {
       await updateProfile(form);
       setStatus({ type: 'success', message: 'Profile saved successfully.' });

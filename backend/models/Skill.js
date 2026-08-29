@@ -8,8 +8,6 @@ const skillSchema = new mongoose.Schema(
       enum: ['frontend', 'backend', 'database', 'tools', 'other'],
       default: 'other',
     },
-    proficiency: { type: Number, min: 0, max: 100, default: 80 },
-    icon: { type: String, default: '' },
     order: { type: Number, default: 0 },
   },
   { timestamps: true }

@@ -1,6 +1,7 @@
 import { Navigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { LogOut, LayoutDashboard } from 'lucide-react';
+import LoadingSpinner from '../LoadingSpinner';
 
 const tabs = [
   { id: 'profile', label: 'Profile' },
@@ -10,8 +11,12 @@ const tabs = [
 ];
 
 export default function AdminLayout({ activeTab, onTabChange, children }) {
-  const { user, logout } = useAuth();
+  const { user, loading, logout } = useAuth();
 
+  // Wait for the auth verification request to finish before deciding to redirect.
+  // Without this, every page refresh would bounce the user to /admin/login while
+  // the token is still being validated (user starts as null during loading).
+  if (loading) return <LoadingSpinner />;
   if (!user) return <Navigate to="/admin/login" replace />;
 
   return (

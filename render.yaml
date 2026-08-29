@@ -3,10 +3,12 @@ services:
     name: mern-portfolio
     runtime: node
     buildCommand: npm run install:all && npm run build
-    startCommand: npm start
+    startCommand: npm run start --prefix backend
     envVars:
       - key: NODE_ENV
         value: production
+      - key: PORT
+        value: 10000
       - key: MONGODB_URI
         sync: false
       - key: CLIENT_URL

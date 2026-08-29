@@ -3,13 +3,42 @@ import Skill from '../models/Skill.js';
 import Project from '../models/Project.js';
 import Contact from '../models/Contact.js';
 
+// ── Profile ────────────────────────────────────────────────────────────────────
+
 export const updateProfile = async (req, res) => {
   try {
+    // Whitelist only known profile fields — never merge raw req.body onto the document
+    const {
+      name,
+      title,
+      tagline,
+      bio,
+      avatar,
+      email,
+      location,
+      resumeUrl,
+      social,
+      stats,
+    } = req.body;
+
+    const update = {
+      ...(name !== undefined && { name }),
+      ...(title !== undefined && { title }),
+      ...(tagline !== undefined && { tagline }),
+      ...(bio !== undefined && { bio }),
+      ...(avatar !== undefined && { avatar }),
+      ...(email !== undefined && { email }),
+      ...(location !== undefined && { location }),
+      ...(resumeUrl !== undefined && { resumeUrl }),
+      ...(social !== undefined && { social }),
+      ...(stats !== undefined && { stats }),
+    };
+
     let profile = await Profile.findOne();
     if (!profile) {
-      profile = await Profile.create(req.body);
+      profile = await Profile.create(update);
     } else {
-      Object.assign(profile, req.body);
+      Object.assign(profile, update);
       await profile.save();
     }
     res.json(profile);
@@ -18,9 +47,12 @@ export const updateProfile = async (req, res) => {
   }
 };
 
+// ── Skills ─────────────────────────────────────────────────────────────────────
+
 export const createSkill = async (req, res) => {
   try {
-    const skill = await Skill.create(req.body);
+    const { name, category, order } = req.body;
+    const skill = await Skill.create({ name, category, order });
     res.status(201).json(skill);
   } catch (error) {
     res.status(400).json({ message: error.message || 'Failed to create skill' });
@@ -29,10 +61,12 @@ export const createSkill = async (req, res) => {
 
 export const updateSkill = async (req, res) => {
   try {
-    const skill = await Skill.findByIdAndUpdate(req.params.id, req.body, {
-      new: true,
-      runValidators: true,
-    });
+    const { name, category, order } = req.body;
+    const skill = await Skill.findByIdAndUpdate(
+      req.params.id,
+      { name, category, order },
+      { new: true, runValidators: true }
+    );
     if (!skill) return res.status(404).json({ message: 'Skill not found' });
     res.json(skill);
   } catch (error) {
@@ -50,9 +84,21 @@ export const deleteSkill = async (req, res) => {
   }
 };
 
+// ── Projects ───────────────────────────────────────────────────────────────────
+
 export const createProject = async (req, res) => {
   try {
-    const project = await Project.create(req.body);
+    const { title, description, image, techStack, liveUrl, githubUrl, featured, order } = req.body;
+    const project = await Project.create({
+      title,
+      description,
+      image,
+      techStack,
+      liveUrl,
+      githubUrl,
+      featured,
+      order,
+    });
     res.status(201).json(project);
   } catch (error) {
     res.status(400).json({ message: error.message || 'Failed to create project' });
@@ -61,10 +107,12 @@ export const createProject = async (req, res) => {
 
 export const updateProject = async (req, res) => {
   try {
-    const project = await Project.findByIdAndUpdate(req.params.id, req.body, {
-      new: true,
-      runValidators: true,
-    });
+    const { title, description, image, techStack, liveUrl, githubUrl, featured, order } = req.body;
+    const project = await Project.findByIdAndUpdate(
+      req.params.id,
+      { title, description, image, techStack, liveUrl, githubUrl, featured, order },
+      { new: true, runValidators: true }
+    );
     if (!project) return res.status(404).json({ message: 'Project not found' });
     res.json(project);
   } catch (error) {
@@ -81,6 +129,8 @@ export const deleteProject = async (req, res) => {
     res.status(500).json({ message: 'Failed to delete project' });
   }
 };
+
+// ── Contacts / Messages ────────────────────────────────────────────────────────
 
 export const getContacts = async (req, res) => {
   try {

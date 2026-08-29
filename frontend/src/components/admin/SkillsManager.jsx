@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Plus, Pencil, Trash2, CheckCircle, X } from 'lucide-react';
+import { Plus, Pencil, Trash2, CheckCircle, X, AlertCircle } from 'lucide-react';
 import { getSkills, createSkill, updateSkill, deleteSkill } from '../../services/api';
 
 const categories = [
@@ -15,13 +15,17 @@ const emptySkill = { name: '', category: 'frontend', order: 0 };
 export default function SkillsManager() {
   const [skills, setSkills] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
   const [form, setForm] = useState(emptySkill);
   const [editingId, setEditingId] = useState(null);
   const [showForm, setShowForm] = useState(false);
+  const [saving, setSaving] = useState(false);
 
   const load = () => {
+    setError('');
     getSkills()
       .then((res) => setSkills(res.data))
+      .catch(() => setError('Failed to load skills. Please try again.'))
       .finally(() => setLoading(false));
   };
 
@@ -31,29 +35,44 @@ export default function SkillsManager() {
     setForm(emptySkill);
     setEditingId(null);
     setShowForm(false);
+    setError('');
   };
 
   const handleEdit = (skill) => {
     setForm({ name: skill.name, category: skill.category, order: skill.order || 0 });
     setEditingId(skill._id);
     setShowForm(true);
+    setError('');
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (editingId) {
-      await updateSkill(editingId, form);
-    } else {
-      await createSkill(form);
+    setSaving(true);
+    setError('');
+    try {
+      if (editingId) {
+        await updateSkill(editingId, form);
+      } else {
+        await createSkill(form);
+      }
+      resetForm();
+      load();
+    } catch (err) {
+      setError(err.response?.data?.message || 'Failed to save skill.');
+    } finally {
+      setSaving(false);
     }
-    resetForm();
-    load();
   };
 
   const handleDelete = async (id) => {
     if (!confirm('Delete this skill?')) return;
-    await deleteSkill(id);
-    load();
+    setError('');
+    try {
+      await deleteSkill(id);
+      load();
+    } catch {
+      setError('Failed to delete skill.');
+    }
   };
 
   if (loading) return <p className="text-gray-500">Loading skills...</p>;
@@ -74,6 +93,13 @@ export default function SkillsManager() {
           Add Skill
         </button>
       </div>
+
+      {error && (
+        <div className="flex items-center gap-2 text-sm px-3 py-2 rounded-lg bg-red-500/10 text-red-400 mb-4">
+          <AlertCircle size={16} />
+          {error}
+        </div>
+      )}
 
       {showForm && (
         <form onSubmit={handleSubmit} className="card p-4 mb-6 flex flex-wrap gap-3 items-end">
@@ -107,9 +133,9 @@ export default function SkillsManager() {
               className="input-field"
             />
           </div>
-          <button type="submit" className="btn-primary text-sm py-2">
+          <button type="submit" disabled={saving} className="btn-primary text-sm py-2">
             <CheckCircle size={16} />
-            {editingId ? 'Update' : 'Add'}
+            {saving ? 'Saving...' : editingId ? 'Update' : 'Add'}
           </button>
           <button type="button" onClick={resetForm} className="btn-outline text-sm py-2">
             <X size={16} />
@@ -135,10 +161,20 @@ export default function SkillsManager() {
                 <td className="p-3 text-gray-400">{skill.order}</td>
                 <td className="p-3">
                   <div className="flex gap-1">
-                    <button type="button" onClick={() => handleEdit(skill)} className="p-1.5 text-gray-400 hover:text-accent">
+                    <button
+                      type="button"
+                      onClick={() => handleEdit(skill)}
+                      className="p-1.5 text-gray-400 hover:text-accent"
+                      title="Edit skill"
+                    >
                       <Pencil size={15} />
                     </button>
-                    <button type="button" onClick={() => handleDelete(skill._id)} className="p-1.5 text-gray-400 hover:text-red-400">
+                    <button
+                      type="button"
+                      onClick={() => handleDelete(skill._id)}
+                      className="p-1.5 text-gray-400 hover:text-red-400"
+                      title="Delete skill"
+                    >
                       <Trash2 size={15} />
                     </button>
                   </div>
@@ -147,7 +183,9 @@ export default function SkillsManager() {
             ))}
             {skills.length === 0 && (
               <tr>
-                <td colSpan={4} className="p-6 text-center text-gray-500">No skills yet. Add your first one.</td>
+                <td colSpan={4} className="p-6 text-center text-gray-500">
+                  No skills yet. Add your first one.
+                </td>
               </tr>
             )}
           </tbody>
