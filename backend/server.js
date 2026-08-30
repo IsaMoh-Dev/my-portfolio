@@ -48,6 +48,8 @@ app.use(
 );
 
 // ── CORS ───────────────────────────────────────────────────────────────────────
+// Frontend and backend share the same domain in production, so we allow
+// same-origin requests (no Origin header) and the configured CLIENT_URL.
 const allowedOrigins = (process.env.CLIENT_URL || 'http://localhost:5173')
   .split(',')
   .map((origin) => origin.trim())
@@ -56,13 +58,15 @@ const allowedOrigins = (process.env.CLIENT_URL || 'http://localhost:5173')
 app.use(
   cors({
     origin: (origin, callback) => {
-      // Allow same-origin requests (no Origin header) and configured origins.
-      // In development allow all origins for convenience.
-      if (!origin || allowedOrigins.includes(origin) || !isProduction) {
-        callback(null, true);
-      } else {
-        callback(new Error('Not allowed by CORS'));
-      }
+      // No origin = same-origin request (e.g. from the SPA on the same domain)
+      if (!origin) return callback(null, true);
+      // Always allow configured origins
+      if (allowedOrigins.includes(origin)) return callback(null, true);
+      // In development allow everything
+      if (!isProduction) return callback(null, true);
+      // Allow any onrender.com subdomain (covers same-service requests)
+      if (origin.endsWith('.onrender.com')) return callback(null, true);
+      callback(new Error('Not allowed by CORS'));
     },
     credentials: true,
   })
