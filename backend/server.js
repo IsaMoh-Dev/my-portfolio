@@ -36,8 +36,7 @@ connectDB();
 // ── Security headers ───────────────────────────────────────────────────────────
 app.use(
   helmet({
-    // Allow inline styles/scripts needed by the React SPA in production
-    contentSecurityPolicy: isProduction ? undefined : false,
+    contentSecurityPolicy: false,
   })
 );
 
