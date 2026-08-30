@@ -33,6 +33,13 @@ const isProduction = process.env.NODE_ENV === 'production';
 // ── Database ───────────────────────────────────────────────────────────────────
 connectDB();
 
+// ── SPA static files — served FIRST before any middleware ─────────────────────
+// Must be before CORS/Helmet so asset requests are never blocked.
+if (isProduction) {
+  const frontendDist = path.join(__dirname, '../frontend/dist');
+  app.use(express.static(frontendDist));
+}
+
 // ── Security headers ───────────────────────────────────────────────────────────
 app.use(
   helmet({
@@ -83,11 +90,9 @@ app.use('/api/*', (req, res) => {
   res.status(404).json({ message: 'API route not found' });
 });
 
-// ── SPA static files (production only) ────────────────────────────────────────
+// ── SPA catch-all (production only) ───────────────────────────────────────────
 if (isProduction) {
   const frontendDist = path.join(__dirname, '../frontend/dist');
-  app.use(express.static(frontendDist));
-
   app.get('*', (req, res, next) => {
     res.sendFile(path.join(frontendDist, 'index.html'), (err) => {
       if (err) next(err);
