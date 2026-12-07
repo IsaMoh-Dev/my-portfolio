@@ -37,6 +37,12 @@ const app = express();
 const PORT = process.env.PORT || 5000;
 const isProduction = process.env.NODE_ENV === 'production';
 
+// Trust Render's (and AWS's) reverse proxy so rate-limiting and
+// IP-based logic see the real client IP from X-Forwarded-For.
+if (isProduction) {
+  app.set('trust proxy', 1);
+}
+
 // ── Database ───────────────────────────────────────────────────────────────────
 connectDB();
 
@@ -89,7 +95,7 @@ app.get('/api/health', (req, res) => {
 });
 
 // ── Dynamic sitemap (SEO) ─────────────────────────────────────────────────────
-const SITE_URL = process.env.SITE_URL || 'https://my-portfolio-ejed.onrender.com';
+const SITE_URL = process.env.SITE_URL || 'https://isa-portfolio.onrender.com';
 
 app.get('/sitemap.xml', async (req, res) => {
   try {

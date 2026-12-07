@@ -46,7 +46,7 @@ const seed = async () => {
       twitter: '',
     },
     stats: {
-      projects: 0,
+      projects: 3,
       experience: 1,
       clients: 0,
     },
@@ -64,12 +64,16 @@ const seed = async () => {
     { name: 'Node.js', category: 'backend', order: 5 },
     { name: 'Express.js', category: 'backend', order: 6 },
     { name: 'REST APIs', category: 'backend', order: 7 },
+    { name: 'PHP', category: 'backend', order: 8 },
     // Database
-    { name: 'MongoDB', category: 'database', order: 8 },
+    { name: 'MongoDB', category: 'database', order: 9 },
+    { name: 'MySQL', category: 'database', order: 10 },
     // Tools
-    { name: 'Git & GitHub', category: 'tools', order: 9 },
-    { name: 'Docker', category: 'tools', order: 10 },
-    { name: 'AWS', category: 'tools', order: 11 },
+    { name: 'Git & GitHub', category: 'tools', order: 11 },
+    { name: 'Docker', category: 'tools', order: 12 },
+    { name: 'AWS', category: 'tools', order: 13 },
+    // Other
+    { name: 'Graphics Design', category: 'other', order: 14 },
   ]);
 
   // Projects are left empty — add them through the admin control panel

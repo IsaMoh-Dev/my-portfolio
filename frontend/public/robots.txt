@@ -3,4 +3,4 @@ Allow: /
 Disallow: /admin
 Disallow: /admin/
 
-Sitemap: https://my-portfolio-ejed.onrender.com/sitemap.xml
+Sitemap: https://isa-portfolio.onrender.com/sitemap.xml
