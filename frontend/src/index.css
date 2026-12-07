@@ -154,3 +154,89 @@
 ::-webkit-scrollbar-thumb:hover {
   background: #2dd4bf;
 }
+
+/* ═══════════════════════════════════════════════════════════════════
+   LIGHT THEME
+   Dark is the default. `data-theme="light"` on <html> remaps the
+   palette utilities used across the app. Kept intentionally small:
+   only the utilities the site actually uses.
+   ═══════════════════════════════════════════════════════════════════ */
+
+html[data-theme='light'] body {
+  background: #f6f7f9;
+  color: #1f2430;
+}
+
+html[data-theme='light'] .bg-dark-950 { background-color: #f6f7f9; }
+html[data-theme='light'] .bg-dark-900 { background-color: #eef0f4; }
+html[data-theme='light'] .bg-dark-900\/60 { background-color: rgba(238, 240, 244, 0.8); }
+html[data-theme='light'] .bg-dark-950\/85 { background-color: rgba(246, 247, 249, 0.9); }
+html[data-theme='light'] .bg-dark-800 { background-color: #e6e9ef; }
+html[data-theme='light'] .bg-dark-800\/40 { background-color: rgba(230, 233, 239, 0.7); }
+html[data-theme='light'] .bg-dark-800\/50 { background-color: rgba(230, 233, 239, 0.7); }
+
+html[data-theme='light'] .text-white { color: #111827; }
+html[data-theme='light'] .text-gray-100 { color: #1f2430; }
+html[data-theme='light'] .text-gray-200 { color: #2b3240; }
+html[data-theme='light'] .text-gray-300 { color: #3d4657; }
+html[data-theme='light'] .text-gray-400 { color: #525c70; }
+html[data-theme='light'] .text-gray-500 { color: #6b7688; }
+html[data-theme='light'] .text-gray-600 { color: #8993a5; }
+
+html[data-theme='light'] .border-white\/10 { border-color: rgba(15, 23, 42, 0.12); }
+html[data-theme='light'] .border-white\/5 { border-color: rgba(15, 23, 42, 0.07); }
+html[data-theme='light'] .border-white\/15 { border-color: rgba(15, 23, 42, 0.18); }
+
+html[data-theme='light'] .bg-white\/5 { background-color: rgba(15, 23, 42, 0.05); }
+html[data-theme='light'] .bg-white\/\[0\.02\] { background-color: rgba(15, 23, 42, 0.02); }
+
+html[data-theme='light'] .text-accent { color: #0d9488; }
+html[data-theme='light'] .text-accent-light { color: #0f766e; }
+html[data-theme='light'] .text-gradient {
+  background: linear-gradient(90deg, #0d9488, #0891b2, #0d9488);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+html[data-theme='light'] .card {
+  background: #ffffff;
+  border-color: rgba(15, 23, 42, 0.1);
+  backdrop-filter: none;
+}
+
+html[data-theme='light'] .section-alt { background-color: #eef0f4; }
+
+html[data-theme='light'] .hero-gradient {
+  background:
+    radial-gradient(ellipse 70% 50% at 50% -10%, rgba(13, 148, 136, 0.12), transparent),
+    radial-gradient(ellipse 40% 30% at 85% 20%, rgba(8, 145, 178, 0.06), transparent);
+}
+
+html[data-theme='light'] .grid-pattern {
+  background-image:
+    linear-gradient(rgba(15, 23, 42, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(15, 23, 42, 0.05) 1px, transparent 1px);
+}
+
+html[data-theme='light'] .input-field {
+  background: #ffffff;
+  border-color: rgba(15, 23, 42, 0.15);
+  color: #111827;
+}
+
+html[data-theme='light'] .btn-primary {
+  color: #ffffff;
+}
+
+html[data-theme='light'] .btn-outline {
+  color: #0f766e;
+  background: rgba(13, 148, 136, 0.06);
+}
+
+html[data-theme='light'] ::selection {
+  background: rgba(13, 148, 136, 0.25);
+  color: #0b3b36;
+}
+
+html[data-theme='light'] ::-webkit-scrollbar-track { background: #eef0f4; }
+html[data-theme='light'] ::-webkit-scrollbar-thumb { background: #0d9488; }

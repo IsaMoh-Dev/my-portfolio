@@ -3,6 +3,7 @@ import cors from 'cors';
 import helmet from 'helmet';
 import dotenv from 'dotenv';
 import path from 'path';
+import rateLimit from 'express-rate-limit';
 import { fileURLToPath } from 'url';
 import connectDB from './config/db.js';
 import projectRoutes from './routes/projectRoutes.js';
@@ -10,6 +11,10 @@ import skillRoutes from './routes/skillRoutes.js';
 import contactRoutes from './routes/contactRoutes.js';
 import profileRoutes from './routes/profileRoutes.js';
 import adminRoutes from './routes/adminRoutes.js';
+import blogRoutes from './routes/blogRoutes.js';
+import testimonialRoutes from './routes/testimonialRoutes.js';
+import achievementRoutes from './routes/achievementRoutes.js';
+import analyticsRoutes from './routes/analyticsRoutes.js';
 
 dotenv.config();
 
@@ -81,11 +86,25 @@ app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', timestamp: new Date().toISOString() });
 });
 
+// ── General API rate limiting (protects the public read endpoints too) ───────
+const apiLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  max: 120,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { message: 'Too many requests. Please slow down.' },
+});
+app.use('/api', apiLimiter);
+
 // ── API routes ─────────────────────────────────────────────────────────────────
 app.use('/api/projects', projectRoutes);
 app.use('/api/skills', skillRoutes);
 app.use('/api/contact', contactRoutes);
 app.use('/api/profile', profileRoutes);
+app.use('/api/blog', blogRoutes);
+app.use('/api/testimonials', testimonialRoutes);
+app.use('/api/achievements', achievementRoutes);
+app.use('/api/analytics', analyticsRoutes);
 app.use('/api/admin', adminRoutes);
 
 // ── 404 for unmatched API routes ───────────────────────────────────────────────
@@ -108,6 +127,12 @@ if (isProduction) {
 app.use((err, req, res, next) => {
   if (err.message === 'Not allowed by CORS') {
     return res.status(403).json({ message: 'CORS blocked this request' });
+  }
+  if (err.name === 'CastError') {
+    return res.status(404).json({ message: 'Resource not found' });
+  }
+  if (err.type === 'entity.too.large') {
+    return res.status(413).json({ message: 'Request body too large' });
   }
   console.error(err.stack);
   res.status(500).json({ message: 'Internal server error' });

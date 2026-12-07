@@ -86,19 +86,22 @@ export const deleteSkill = async (req, res) => {
 
 // ── Projects ───────────────────────────────────────────────────────────────────
 
+const PROJECT_FIELDS = [
+  'title', 'description', 'content', 'image', 'screenshots',
+  'category', 'techStack', 'liveUrl', 'githubUrl', 'featured', 'order',
+];
+
+function pickProjectFields(body) {
+  const payload = {};
+  PROJECT_FIELDS.forEach((field) => {
+    if (body[field] !== undefined) payload[field] = body[field];
+  });
+  return payload;
+}
+
 export const createProject = async (req, res) => {
   try {
-    const { title, description, image, techStack, liveUrl, githubUrl, featured, order } = req.body;
-    const project = await Project.create({
-      title,
-      description,
-      image,
-      techStack,
-      liveUrl,
-      githubUrl,
-      featured,
-      order,
-    });
+    const project = await Project.create(pickProjectFields(req.body));
     res.status(201).json(project);
   } catch (error) {
     res.status(400).json({ message: error.message || 'Failed to create project' });
@@ -107,10 +110,9 @@ export const createProject = async (req, res) => {
 
 export const updateProject = async (req, res) => {
   try {
-    const { title, description, image, techStack, liveUrl, githubUrl, featured, order } = req.body;
     const project = await Project.findByIdAndUpdate(
       req.params.id,
-      { title, description, image, techStack, liveUrl, githubUrl, featured, order },
+      pickProjectFields(req.body),
       { new: true, runValidators: true }
     );
     if (!project) return res.status(404).json({ message: 'Project not found' });

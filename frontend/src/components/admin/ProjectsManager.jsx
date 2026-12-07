@@ -1,11 +1,24 @@
 import { useState, useEffect } from 'react';
-import { Plus, Pencil, Trash2, CheckCircle, X, AlertCircle } from 'lucide-react';
+import { Plus, Pencil, Trash2, CheckCircle, X, AlertCircle, ExternalLink, Star } from 'lucide-react';
 import { getProjects, createProject, updateProject, deleteProject } from '../../services/api';
+import MediaInput from './MediaInput';
+
+const categories = [
+  { value: 'fullstack', label: 'Full Stack' },
+  { value: 'web', label: 'Web' },
+  { value: 'ai', label: 'AI / ML' },
+  { value: 'mobile', label: 'Mobile' },
+  { value: 'design', label: 'Design' },
+  { value: 'other', label: 'Other' },
+];
 
 const emptyProject = {
   title: '',
   description: '',
+  content: '',
   image: '',
+  screenshots: '',
+  category: 'fullstack',
   techStack: '',
   liveUrl: '',
   githubUrl: '',
@@ -43,8 +56,11 @@ export default function ProjectsManager() {
     setForm({
       title: project.title,
       description: project.description,
+      content: project.content || '',
       image: project.image || '',
-      techStack: project.techStack?.join(', ') || '',
+      screenshots: (project.screenshots || []).join('\n'),
+      category: project.category || 'other',
+      techStack: (project.techStack || []).join(', '),
       liveUrl: project.liveUrl || '',
       githubUrl: project.githubUrl || '',
       featured: project.featured || false,
@@ -62,6 +78,11 @@ export default function ProjectsManager() {
     const payload = {
       ...form,
       techStack: form.techStack.split(',').map((t) => t.trim()).filter(Boolean),
+      screenshots: form.screenshots.split('\n').map((s) => s.trim()).filter(Boolean),
+      content: form.content || undefined,
+      liveUrl: form.liveUrl || undefined,
+      githubUrl: form.githubUrl || undefined,
+      image: form.image || undefined,
     };
     try {
       if (editingId) {
@@ -72,7 +93,7 @@ export default function ProjectsManager() {
       resetForm();
       load();
     } catch (err) {
-      setError(err.response?.data?.message || 'Failed to save project.');
+      setError(err.response?.data?.errors?.[0]?.msg || err.response?.data?.message || 'Failed to save project.');
     } finally {
       setSaving(false);
     }
@@ -116,36 +137,75 @@ export default function ProjectsManager() {
       )}
 
       {showForm && (
-        <form onSubmit={handleSubmit} className="card p-5 mb-6 space-y-4">
+        <form onSubmit={handleSubmit} className="card p-5 mb-6 space-y-4 max-w-3xl">
           <div className="grid sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs text-gray-400 mb-1">Title</label>
+              <label className="block text-xs text-gray-400 mb-1">Title *</label>
               <input
                 value={form.title}
                 onChange={(e) => setForm({ ...form, title: e.target.value })}
                 required
+                maxLength={150}
                 className="input-field"
               />
             </div>
             <div>
-              <label className="block text-xs text-gray-400 mb-1">Image URL</label>
-              <input
-                value={form.image}
-                onChange={(e) => setForm({ ...form, image: e.target.value })}
+              <label className="block text-xs text-gray-400 mb-1">Category</label>
+              <select
+                value={form.category}
+                onChange={(e) => setForm({ ...form, category: e.target.value })}
                 className="input-field"
-              />
+              >
+                {categories.map((c) => (
+                  <option key={c.value} value={c.value}>{c.label}</option>
+                ))}
+              </select>
             </div>
           </div>
+
           <div>
-            <label className="block text-xs text-gray-400 mb-1">Description</label>
+            <label className="block text-xs text-gray-400 mb-1">Short description * (shown on the card)</label>
             <textarea
               value={form.description}
               onChange={(e) => setForm({ ...form, description: e.target.value })}
               required
-              rows={3}
+              maxLength={1000}
+              rows={2}
               className="input-field resize-none"
             />
           </div>
+
+          <div>
+            <label className="block text-xs text-gray-400 mb-1">Full details (shown on the project page)</label>
+            <textarea
+              value={form.content}
+              onChange={(e) => setForm({ ...form, content: e.target.value })}
+              rows={6}
+              maxLength={20000}
+              placeholder="What the project does, the challenges, your role, technical highlights..."
+              className="input-field resize-y"
+            />
+          </div>
+
+          <MediaInput
+            id="proj-image"
+            label="Cover image"
+            value={form.image}
+            onChange={(url) => setForm({ ...form, image: url })}
+            hint="Shown on the project card."
+          />
+
+          <div>
+            <label className="block text-xs text-gray-400 mb-1">Screenshot URLs (one per line)</label>
+            <textarea
+              value={form.screenshots}
+              onChange={(e) => setForm({ ...form, screenshots: e.target.value })}
+              rows={3}
+              className="input-field resize-y"
+              placeholder="https://..."
+            />
+          </div>
+
           <div>
             <label className="block text-xs text-gray-400 mb-1">Tech Stack (comma-separated)</label>
             <input
@@ -155,17 +215,19 @@ export default function ProjectsManager() {
               className="input-field"
             />
           </div>
+
           <div className="grid sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs text-gray-400 mb-1">Live URL</label>
+              <label className="block text-xs text-gray-400 mb-1">Live URL (optional)</label>
               <input
                 value={form.liveUrl}
                 onChange={(e) => setForm({ ...form, liveUrl: e.target.value })}
                 className="input-field"
+                placeholder="Leave empty if not deployed"
               />
             </div>
             <div>
-              <label className="block text-xs text-gray-400 mb-1">GitHub URL</label>
+              <label className="block text-xs text-gray-400 mb-1">GitHub URL (optional)</label>
               <input
                 value={form.githubUrl}
                 onChange={(e) => setForm({ ...form, githubUrl: e.target.value })}
@@ -173,6 +235,7 @@ export default function ProjectsManager() {
               />
             </div>
           </div>
+
           <div className="flex items-center gap-6">
             <div className="w-24">
               <label className="block text-xs text-gray-400 mb-1">Order</label>
@@ -183,7 +246,7 @@ export default function ProjectsManager() {
                 className="input-field"
               />
             </div>
-            <label className="flex items-center gap-2 text-sm text-gray-300 mt-4 cursor-pointer">
+            <label className="flex items-center gap-2 text-sm text-gray-300 cursor-pointer">
               <input
                 type="checkbox"
                 checked={form.featured}
@@ -193,6 +256,7 @@ export default function ProjectsManager() {
               Featured
             </label>
           </div>
+
           <div className="flex gap-2">
             <button type="submit" disabled={saving} className="btn-primary text-sm">
               <CheckCircle size={16} />
@@ -210,22 +274,39 @@ export default function ProjectsManager() {
         {projects.map((project) => (
           <div key={project._id} className="card p-4 flex items-start justify-between gap-4">
             <div className="min-w-0">
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 flex-wrap">
                 <h3 className="font-medium truncate">{project.title}</h3>
                 {project.featured && (
-                  <span className="text-xs px-1.5 py-0.5 rounded bg-accent/15 text-accent shrink-0">
+                  <span className="inline-flex items-center gap-1 text-xs px-1.5 py-0.5 rounded bg-accent/15 text-accent shrink-0">
+                    <Star size={10} />
                     Featured
+                  </span>
+                )}
+                {project.category && (
+                  <span className="text-xs px-1.5 py-0.5 rounded bg-white/5 text-gray-400 capitalize shrink-0">
+                    {project.category}
                   </span>
                 )}
               </div>
               <p className="text-sm text-gray-500 mt-1 line-clamp-1">{project.description}</p>
               <div className="flex flex-wrap gap-1.5 mt-2">
-                {project.techStack?.map((t) => (
+                {project.techStack?.slice(0, 6).map((t) => (
                   <span key={t} className="text-xs px-2 py-0.5 rounded bg-white/5 text-gray-400">
                     {t}
                   </span>
                 ))}
               </div>
+              {project.liveUrl && (
+                <a
+                  href={project.liveUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 text-xs text-accent mt-2"
+                >
+                  <ExternalLink size={11} />
+                  {project.liveUrl}
+                </a>
+              )}
             </div>
             <div className="flex gap-1 shrink-0">
               <button

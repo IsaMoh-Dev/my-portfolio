@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Save, CheckCircle, AlertCircle } from 'lucide-react';
 import { getProfile, updateProfile } from '../../services/api';
+import MediaInput from './MediaInput';
 
 const emptyForm = {
   name: '',
@@ -105,17 +106,13 @@ export default function ProfileForm() {
               )}
             </div>
             <div className="flex-1">
-              <label htmlFor="avatar" className="block text-sm text-gray-400 mb-1">Image URL</label>
-              <input
+              <MediaInput
                 id="avatar"
-                name="avatar"
-                type="url"
+                label="Profile picture"
                 value={form.avatar}
-                onChange={handleChange}
-                placeholder="https://example.com/photo.jpg"
-                className="input-field"
+                onChange={(url) => setForm((prev) => ({ ...prev, avatar: url }))}
+                hint="Upload from your computer (stored on Cloudinary) or paste a URL."
               />
-              <p className="text-xs text-gray-600 mt-1">Paste a link from Imgur, Cloudinary, or GitHub.</p>
             </div>
           </div>
         </div>
@@ -146,8 +143,14 @@ export default function ProfileForm() {
             <input name="location" value={form.location} onChange={handleChange} className="input-field" />
           </div>
           <div className="sm:col-span-2">
-            <label className="block text-sm text-gray-400 mb-1">Resume URL</label>
-            <input name="resumeUrl" value={form.resumeUrl} onChange={handleChange} className="input-field" />
+            <MediaInput
+              id="resume"
+              label="Resume / CV (PDF)"
+              value={form.resumeUrl}
+              onChange={(url) => setForm((prev) => ({ ...prev, resumeUrl: url }))}
+              accept="application/pdf"
+              hint="Upload your CV PDF — the Download CV button appears on the site once set."
+            />
           </div>
         </div>
 

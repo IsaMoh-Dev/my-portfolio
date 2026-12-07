@@ -1,23 +1,27 @@
 import { useState, useEffect, useRef } from 'react';
-import { Menu, X } from 'lucide-react';
+import { Menu, X, Sun, Moon } from 'lucide-react';
+import { useTheme } from '../hooks/useTheme';
 
 const allNavLinks = [
   { href: '#home', label: 'Home', id: 'home' },
   { href: '#about', label: 'About', id: 'about' },
   { href: '#skills', label: 'Skills', id: 'skills' },
   { href: '#projects', label: 'Projects', id: 'projects' },
+  { href: '#testimonials', label: 'Testimonials', id: 'testimonials' },
   { href: '#contact', label: 'Contact', id: 'contact' },
 ];
 
-export default function Navbar({ profile, hasSkills = true, hasProjects = true }) {
+export default function Navbar({ profile, sections = {} }) {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [active, setActive] = useState('home');
   const sectionsRef = useRef([]);
+  const { theme, toggleTheme } = useTheme();
 
   const navLinks = allNavLinks.filter((link) => {
-    if (link.id === 'skills' && !hasSkills) return false;
-    if (link.id === 'projects' && !hasProjects) return false;
+    if (link.id === 'skills' && !sections.skills) return false;
+    if (link.id === 'projects' && !sections.projects) return false;
+    if (link.id === 'testimonials' && !sections.testimonials) return false;
     return true;
   });
 
@@ -79,21 +83,44 @@ export default function Navbar({ profile, hasSkills = true, hasProjects = true }
               </a>
             </li>
           ))}
+          <li>
+            <a href="/blog" className="relative px-3 py-2 text-sm rounded-lg text-gray-400 hover:text-white hover:bg-white/5 transition-colors">
+              Blog
+            </a>
+          </li>
         </ul>
 
         <div className="hidden md:flex items-center gap-3">
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+            className="social-link"
+          >
+            {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
+          </button>
           <a href="#contact" className="btn-primary text-sm py-2 px-4">Hire Me</a>
         </div>
 
-        <button
-          type="button"
-          className="md:hidden p-2 text-gray-400 hover:text-accent-light transition-colors"
-          onClick={() => setMobileOpen(!mobileOpen)}
-          aria-label="Toggle menu"
-          aria-expanded={mobileOpen}
-        >
-          {mobileOpen ? <X size={22} /> : <Menu size={22} />}
-        </button>
+        <div className="md:hidden flex items-center gap-1">
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+            className="p-2 text-gray-400 hover:text-accent-light transition-colors"
+          >
+            {theme === 'dark' ? <Sun size={20} /> : <Moon size={20} />}
+          </button>
+          <button
+            type="button"
+            className="md:hidden p-2 text-gray-400 hover:text-accent-light transition-colors"
+            onClick={() => setMobileOpen(!mobileOpen)}
+            aria-label="Toggle menu"
+            aria-expanded={mobileOpen}
+          >
+            {mobileOpen ? <X size={22} /> : <Menu size={22} />}
+          </button>
+        </div>
       </nav>
 
       <div
@@ -125,6 +152,15 @@ export default function Navbar({ profile, hasSkills = true, hasProjects = true }
                 onClick={() => setMobileOpen(false)}
               >
                 Hire Me
+              </a>
+            </li>
+            <li>
+              <a
+                href="/blog"
+                className="block rounded-lg px-3 py-2.5 text-sm text-gray-400 hover:text-white hover:bg-white/5"
+                onClick={() => setMobileOpen(false)}
+              >
+                Blog
               </a>
             </li>
           </ul>

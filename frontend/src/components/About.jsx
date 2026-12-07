@@ -1,4 +1,5 @@
 import { MapPin, Briefcase, FolderKanban, Users, Download, Sparkles } from 'lucide-react';
+import GithubActivity from './GithubActivity';
 
 const statConfig = {
   projects: { icon: FolderKanban, label: 'Projects Built' },
@@ -48,6 +49,8 @@ export default function About({ profile }) {
                 </a>
               )}
             </div>
+
+            <GithubActivity githubUrl={profile?.social?.github} />
           </div>
 
           {stats.length > 0 && (
