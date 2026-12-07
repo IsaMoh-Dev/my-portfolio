@@ -3,15 +3,26 @@ services:
     name: my-portfolio
     runtime: node
     rootDir: .
-    buildCommand: npm install && npm install --prefix backend && npm install --prefix frontend && npm run build
+    # Install root deps (concurrently for scripts), then backend and frontend
+    # separately so npm cache can be used per-directory. Build the React app last.
+    buildCommand: >-
+      npm install --omit=dev &&
+      npm install --prefix backend --omit=dev &&
+      npm install --prefix frontend &&
+      npm run build
     startCommand: npm start
     envVars:
       - key: NODE_ENV
         value: production
+
+      # ── Required — set these in the Render dashboard ────────────────────────
+      # IMPORTANT: JWT_SECRET must be set MANUALLY in Render dashboard.
+      # Do NOT use generateValue: true — it regenerates on every deploy
+      # and invalidates all admin sessions.
+      - key: JWT_SECRET
+        sync: false
       - key: MONGODB_URI
         sync: false
-      - key: JWT_SECRET
-        generateValue: true
       - key: ADMIN_EMAIL
         sync: false
       - key: ADMIN_PASSWORD
@@ -20,12 +31,16 @@ services:
         sync: false
       - key: SITE_URL
         sync: false
+
+      # ── Optional: Cloudinary (image/CV uploads) ──────────────────────────────
       - key: CLOUDINARY_CLOUD_NAME
         sync: false
       - key: CLOUDINARY_API_KEY
         sync: false
       - key: CLOUDINARY_API_SECRET
         sync: false
+
+      # ── Optional: Email notifications (new contact messages) ─────────────────
       - key: SMTP_HOST
         sync: false
       - key: SMTP_PORT

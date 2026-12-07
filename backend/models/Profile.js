@@ -2,8 +2,8 @@ import mongoose from 'mongoose';
 
 const profileSchema = new mongoose.Schema(
   {
-    name: { type: String, required: true },
-    title: { type: String, required: true },
+    name: { type: String, required: true, default: 'Your Name' },
+    title: { type: String, required: true, default: 'Full Stack Developer' },
     tagline: { type: String, default: '' },
     bio: { type: String, default: '' },
     avatar: { type: String, default: '' },
