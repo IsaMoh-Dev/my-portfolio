@@ -6,7 +6,7 @@ services:
     # Install root deps (concurrently for scripts), then backend and frontend
     # separately so npm cache can be used per-directory. Build the React app last.
     buildCommand: >-
-      npm install --omit=dev &&
+      npm install &&
       npm install --prefix backend --omit=dev &&
       npm install --prefix frontend &&
       npm run build
