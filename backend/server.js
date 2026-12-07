@@ -15,6 +15,8 @@ import blogRoutes from './routes/blogRoutes.js';
 import testimonialRoutes from './routes/testimonialRoutes.js';
 import achievementRoutes from './routes/achievementRoutes.js';
 import analyticsRoutes from './routes/analyticsRoutes.js';
+import Project from './models/Project.js';
+import BlogPost from './models/BlogPost.js';
 
 dotenv.config();
 
@@ -84,6 +86,52 @@ app.use(express.urlencoded({ extended: true }));
 // ── Health check ───────────────────────────────────────────────────────────────
 app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', timestamp: new Date().toISOString() });
+});
+
+// ── Dynamic sitemap (SEO) ─────────────────────────────────────────────────────
+const SITE_URL = process.env.SITE_URL || 'https://my-portfolio-ejed.onrender.com';
+
+app.get('/sitemap.xml', async (req, res) => {
+  try {
+    const [projects, posts] = isProduction
+      ? await Promise.all([
+          Project.find().select('_id updatedAt').lean(),
+          BlogPost.find({ published: true }).select('slug publishedAt').lean(),
+        ])
+      : [[], []];
+
+    const urls = [
+      { loc: `${SITE_URL}/`, priority: '1.0' },
+      { loc: `${SITE_URL}/blog`, priority: '0.8' },
+      ...projects.map((p) => ({
+        loc: `${SITE_URL}/projects/${p._id}`,
+        lastmod: p.updatedAt?.toISOString(),
+        priority: '0.7',
+      })),
+      ...posts.map((p) => ({
+        loc: `${SITE_URL}/blog/${p.slug}`,
+        lastmod: p.publishedAt?.toISOString(),
+        priority: '0.6',
+      })),
+    ];
+
+    const xml =
+      `<?xml version="1.0" encoding="UTF-8"?>\n` +
+      `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
+      urls
+        .map(
+          (u) =>
+            `  <url><loc>${u.loc}</loc>${
+              u.lastmod ? `<lastmod>${u.lastmod}</lastmod>` : ''
+            }<priority>${u.priority}</priority></url>`
+        )
+        .join('\n') +
+      `\n</urlset>`;
+
+    res.type('application/xml').send(xml);
+  } catch {
+    res.status(500).send('Sitemap unavailable');
+  }
 });
 
 // ── General API rate limiting (protects the public read endpoints too) ───────

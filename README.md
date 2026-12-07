@@ -1,6 +1,9 @@
 # Isa Mohammed — Portfolio
 
-A full-stack portfolio website built with the **MERN stack**. Content (profile, projects, skills, messages) is managed entirely through a built-in admin control panel — no code changes needed after deployment.
+A full-stack portfolio website built with the **MERN stack**. All content
+(profile, projects, skills, achievements, testimonials, blog, messages) is
+managed through a built-in admin control panel — no code changes needed
+after deployment.
 
 ---
 
@@ -8,39 +11,61 @@ A full-stack portfolio website built with the **MERN stack**. Content (profile, 
 
 | Layer    | Technology                              |
 | -------- | --------------------------------------- |
-| Frontend | React 18, Vite, Tailwind CSS            |
-| Backend  | Node.js 18+, Express.js                 |
-| Database | MongoDB (Atlas in production)           |
+| Frontend | React 18, Vite, Tailwind CSS           |
+| Backend  | Node.js 18+, Express.js                |
+| Database | MongoDB (Atlas in production)          |
 | Auth     | JWT (admin-only, stored in localStorage)|
-| Other    | Axios, Lucide Icons, Helmet, Rate Limit |
+| Other    | Axios, Lucide Icons, Helmet, Rate Limit, Cloudinary (uploads), Nodemailer (notifications) |
+
+---
+
+## Features
+
+### Public site
+- Premium dark theme with light-mode toggle
+- Hero, About (with GitHub activity strip), Skills, Projects
+- **Project detail pages** with full write-up, screenshots and lightbox
+- **Project category filtering and search**
+- **Blog** with tags and per-article pages
+- **Achievements & certifications** section
+- **Testimonials** section
+- Contact form with validation
+- Downloadable CV (shows only when a resume URL is set)
+- SEO: per-page meta, dynamic sitemap, robots.txt
+
+### Admin panel (`/admin`)
+- Overview dashboard with content stats and 30-day visitor analytics
+- Profile (with photo/CV upload), Skills, Projects, Achievements,
+  Testimonials, Blog (drafts + publish) and Messages managers
+- Contact message read/delete with unread highlighting
+- Email notification for every new message (optional, via SMTP)
 
 ---
 
 ## Project Structure
 
 ```
-mern-portfolio/
-├── .ebextensions/          # AWS Elastic Beanstalk config
-│   └── nodecommand.config
+my-portfolio/
 ├── backend/
 │   ├── config/             # MongoDB connection
-│   ├── controllers/        # Route handlers
+│   ├── controllers/       # Route handlers
 │   ├── middleware/         # Auth (JWT) + validation
-│   ├── models/             # Mongoose schemas
-│   ├── routes/             # API routes
-│   ├── seed.js             # Initial data seeder
-│   └── server.js           # Express entry point
+│   ├── models/             # Mongoose schemas (Profile, Project, Skill,
+│   │                       #  Contact, BlogPost, Testimonial, Achievement, Visit)
+│   ├── routes/            # API routes
+│   ├── scripts/           # split-skills.js one-time migration
+│   ├── services/          # Cloudinary, email
+│   ├── seed.js            # Initial data seeder
+│   └── server.js          # Express entry point
 ├── frontend/
-│   ├── public/
 │   └── src/
-│       ├── components/     # Public-facing UI components
-│       │   └── admin/      # Admin panel components
-│       ├── context/        # Auth context
-│       ├── hooks/          # useFetch
-│       ├── pages/          # Portfolio + Admin pages
-│       └── services/       # Axios API client
-├── package.json            # Root scripts
-└── Procfile                # AWS Elastic Beanstalk process declaration
+│       ├── components/     # Public UI + admin/ managers
+│       ├── context/       # Auth context
+│       ├── hooks/         # useFetch, useReveal, useTheme, usePageMeta
+│       ├── pages/         # Portfolio, ProjectDetail, Blog, BlogPost, admin/
+│       └── services/      # Axios API client
+├── render.yaml            # Render deployment config
+└── README.md
 ```
 
 ---
@@ -59,24 +84,15 @@ npm run install:all
 cp backend/.env.example backend/.env
 ```
 
-Edit `backend/.env` with your values:
+Edit `backend/.env` — see the file for all options, including optional
+Cloudinary (image/CV uploads) and SMTP (email notifications) credentials.
 
-```
-PORT=5000
-NODE_ENV=development
-MONGODB_URI=mongodb://127.0.0.1:27017/portfolio
-CLIENT_URL=http://localhost:5173
-JWT_SECRET=your-long-random-secret
-ADMIN_EMAIL=your-email@example.com
-ADMIN_PASSWORD=your-secure-password
+Generate a strong JWT secret:
+```bash
+node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 ```
 
-> Generate a strong JWT secret:
-> ```bash
-> node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
-> ```
-
-### 3. Seed the database
+### 3. Seed the database (optional)
 
 ```bash
 npm run seed
@@ -94,113 +110,61 @@ npm run dev
 
 ---
 
-## Admin Control Panel
+## API Reference (public)
 
-Log in at `/admin/login` using the `ADMIN_EMAIL` and `ADMIN_PASSWORD` you set in `.env`.
+| Method | Endpoint             | Description                          |
+| ------ | -------------------- | ------------------------------------ |
+| GET    | `/api/health`        | Health check                         |
+| GET    | `/api/profile`       | Profile data                         |
+| GET    | `/api/projects`      | All projects                         |
+| GET    | `/api/projects/:id`  | Project detail (content, screenshots)|
+| GET    | `/api/skills`        | All skills                           |
+| GET    | `/api/achievements`  | Achievements & certifications        |
+| GET    | `/api/testimonials`  | Testimonials                         |
+| GET    | `/api/blog`          | Published posts (`?tag=` filter)     |
+| GET    | `/api/blog/:slug`   | Single post with content             |
+| POST   | `/api/contact`       | Submit contact form                  |
+| POST   | `/api/analytics/visit` | Record a visit (once per session)  |
 
-| Section      | What you can do                                                         |
-| ------------ | ----------------------------------------------------------------------- |
-| **Profile**  | Name, title, tagline, bio, photo URL, email, location, social links, stats |
-| **Skills**   | Add / edit / delete skills with category and sort order                 |
-| **Projects** | Add / edit / delete projects with images, tech stack, live + GitHub URLs |
-| **Messages** | Read and delete contact form submissions                                |
-
----
-
-## API Reference
-
-| Method | Endpoint                  | Auth | Description              |
-| ------ | ------------------------- | ---- | ------------------------ |
-| GET    | `/api/health`             | —    | Health check             |
-| GET    | `/api/profile`            | —    | Get profile data         |
-| GET    | `/api/projects`           | —    | List all projects        |
-| GET    | `/api/skills`             | —    | List all skills          |
-| POST   | `/api/contact`            | —    | Submit contact form      |
-| POST   | `/api/admin/login`        | —    | Admin login → JWT token  |
-| GET    | `/api/admin/verify`       | JWT  | Verify token             |
-| PUT    | `/api/admin/profile`      | JWT  | Update profile           |
-| POST   | `/api/admin/skills`       | JWT  | Create skill             |
-| PUT    | `/api/admin/skills/:id`   | JWT  | Update skill             |
-| DELETE | `/api/admin/skills/:id`   | JWT  | Delete skill             |
-| POST   | `/api/admin/projects`     | JWT  | Create project           |
-| PUT    | `/api/admin/projects/:id` | JWT  | Update project           |
-| DELETE | `/api/admin/projects/:id` | JWT  | Delete project           |
-| GET    | `/api/admin/contacts`     | JWT  | List contact messages    |
-| PATCH  | `/api/admin/contacts/:id/read` | JWT | Mark message read   |
-| DELETE | `/api/admin/contacts/:id` | JWT  | Delete message           |
+Admin endpoints (JWT required): `/api/admin/*` — login, verify, stats,
+analytics, upload, profile, skills, projects, blog, testimonials,
+achievements, contacts CRUD.
 
 ---
 
-## Deploying to AWS Elastic Beanstalk
+## Deploying to Render
 
-### Prerequisites
-- [AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/install-cliv2.html) installed and configured
-- [EB CLI](https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/eb-cli3-install.html) installed
-- A [MongoDB Atlas](https://www.mongodb.com/atlas) cluster with a connection string
+The repo ships a `render.yaml` blueprint. Create a **Web Service** from the
+GitHub repo (or use the blueprint), with:
 
-### Step 1 — Build the frontend
+- **Build command:**
+  `npm install && npm install --prefix backend && npm install --prefix frontend && npm run build`
+- **Start command:** `npm start`
+- **Environment variables** (set in the Render dashboard — never commit):
+  - `MONGODB_URI` — your MongoDB Atlas connection string
+  - `JWT_SECRET` — long random string (set once, do not auto-generate)
+  - `ADMIN_EMAIL`, `ADMIN_PASSWORD`
+  - `CLIENT_URL` — your deployed URL
+  - `SITE_URL` — your deployed URL (for the sitemap)
+  - Optional: `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`,
+    `CLOUDINARY_API_SECRET` (uploads), `SMTP_HOST`, `SMTP_PORT`,
+    `SMTP_USER`, `SMTP_PASS`, `NOTIFY_EMAIL` (message alerts)
 
-```bash
-npm run build
-```
+Verify after deploy: `https://<your-app>.onrender.com/api/health`
 
-This compiles the React app into `frontend/dist/`, which Express serves in production.
+> Note: on the free plan the service sleeps after inactivity; the first
+> request after sleep takes ~30–60 seconds to respond.
 
-### Step 2 — Initialise the EB application
+---
 
-```bash
-eb init mern-portfolio --platform "Node.js 18" --region us-east-1
-```
+## One-time data cleanup
 
-### Step 3 — Create the environment
-
-```bash
-eb create portfolio-prod \
-  --instance-type t3.micro \
-  --single
-```
-
-### Step 4 — Set environment variables
-
-```bash
-eb setenv \
-  NODE_ENV=production \
-  MONGODB_URI="mongodb+srv://<user>:<pass>@cluster.mongodb.net/portfolio" \
-  CLIENT_URL="https://your-eb-url.elasticbeanstalk.com" \
-  JWT_SECRET="your-long-random-secret" \
-  ADMIN_EMAIL="your-email@example.com" \
-  ADMIN_PASSWORD="your-secure-password"
-```
-
-> Never commit `.env` files — they are in `.gitignore`.
-
-### Step 5 — Deploy
+If your skills were saved as comma-joined entries (e.g. "NodeJS, ExpressJS,
+PHP"), run once against your database:
 
 ```bash
-eb deploy
+MONGODB_URI="mongodb+srv://..." node backend/scripts/split-skills.js
 ```
-
-### Step 6 — Verify
-
-Check the health endpoint:
-```
-https://your-eb-url.elasticbeanstalk.com/api/health
-```
-
-Expected response:
-```json
-{ "status": "ok", "timestamp": "..." }
-```
-
-### Step 7 — Seed the database (first deploy only)
-
-Run the seeder locally pointing at your Atlas cluster:
-
-```bash
-MONGODB_URI="mongodb+srv://..." NODE_ENV=development npm run seed
-```
-
-> `NODE_ENV=development` is required — the seed script blocks in production unless you pass `--force`.
 
 ---
 
