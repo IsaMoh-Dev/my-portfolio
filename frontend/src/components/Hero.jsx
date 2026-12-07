@@ -1,38 +1,69 @@
-import { Github, Linkedin, Mail, MapPin, Twitter } from 'lucide-react';
+import { useState } from 'react';
+import { Github, Linkedin, Mail, MapPin, Twitter, Download } from 'lucide-react';
 
 export default function Hero({ profile }) {
+  const [avatarFailed, setAvatarFailed] = useState(false);
   const social = profile?.social || {};
-  const initials = profile?.name?.split(' ').map((n) => n[0]).join('').slice(0, 2) || '?';
+  const initials =
+    profile?.name?.split(' ').map((n) => n[0]).join('').slice(0, 2) || '?';
+
+  const showAvatar = profile?.avatar && !avatarFailed;
 
   return (
-    <section id="home" className="relative min-h-screen flex items-center pt-20 hero-gradient">
-      <div className="section-container py-16">
-        <div className="grid lg:grid-cols-[1fr_auto] gap-10 lg:gap-16 items-center max-w-5xl">
-          <div>
-            <p className="mb-2 text-accent text-sm font-medium tracking-wide">Hello, I'm</p>
+    <section id="home" className="relative min-h-screen flex items-center pt-24 pb-16 hero-gradient overflow-hidden">
+      {/* Decorative background */}
+      <div className="absolute inset-0 grid-pattern" aria-hidden="true" />
+      <div className="glow-orb w-96 h-96 bg-accent/10 top-[-10%] right-[-5%]" aria-hidden="true" />
+      <div className="glow-orb w-72 h-72 bg-primary-600/10 bottom-[-15%] left-[-10%]" aria-hidden="true" />
 
-            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold leading-tight mb-3">
-              {profile?.name || 'Your Name'}
+      <div className="relative section-container py-16">
+        <div className="grid lg:grid-cols-[1fr_auto] gap-12 lg:gap-20 items-center max-w-6xl mx-auto">
+          <div className="animate-fade-in-up">
+            <p className="inline-flex items-center gap-2.5 mb-5 text-sm font-medium text-gray-300 rounded-full border border-accent/25 bg-accent/5 px-4 py-1.5">
+              <span className="relative flex w-2 h-2">
+                <span className="absolute inline-flex w-full h-full rounded-full bg-accent-light opacity-75 animate-ping" />
+                <span className="relative inline-flex w-2 h-2 rounded-full bg-accent" />
+              </span>
+              Available for opportunities
+            </p>
+
+            <p className="mb-2 text-accent-light text-sm font-semibold tracking-widest uppercase">
+              Hello, I'm
+            </p>
+
+            <h1 className="text-4xl sm:text-6xl lg:text-7xl font-bold tracking-tight leading-[1.05] mb-4">
+              <span className="text-gradient">{profile?.name || 'Your Name'}</span>
             </h1>
 
-            <h2 className="text-xl sm:text-2xl font-medium text-gray-300 mb-3">
+            <h2 className="text-xl sm:text-3xl font-medium text-gray-300 mb-5">
               {profile?.title || 'Full Stack Developer'}
             </h2>
 
-            <p className="text-gray-400 leading-relaxed mb-6 max-w-lg">
+            <p className="text-gray-400 text-base sm:text-lg leading-relaxed mb-6 max-w-xl">
               {profile?.tagline || 'Building modern web apps with MERN'}
             </p>
 
             {profile?.location && (
-              <div className="flex items-center gap-2 text-gray-500 text-sm mb-6">
+              <div className="flex items-center gap-2 text-gray-500 text-sm mb-8">
                 <MapPin size={15} className="text-accent" />
                 <span>{profile.location}</span>
               </div>
             )}
 
-            <div className="flex flex-wrap gap-3 mb-8">
+            <div className="flex flex-wrap gap-4 mb-8">
               <a href="#projects" className="btn-primary">View Projects</a>
               <a href="#contact" className="btn-outline">Contact Me</a>
+              {profile?.resumeUrl && (
+                <a
+                  href={profile.resumeUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn-outline"
+                >
+                  <Download size={16} />
+                  Download CV
+                </a>
+              )}
             </div>
 
             <div className="flex items-center gap-3">
@@ -61,22 +92,36 @@ export default function Hero({ profile }) {
 
           <div className="flex justify-center lg:justify-end">
             <div className="relative">
-              <div className="absolute -inset-1 rounded-full bg-gradient-to-br from-accent/40 to-primary-600/40 blur-sm" />
-              <div className="relative w-44 h-44 sm:w-52 sm:h-52 rounded-full overflow-hidden border-2 border-accent/30 bg-dark-800">
-                {profile?.avatar ? (
+              {/* Rotating gradient ring */}
+              <div
+                className="absolute -inset-3 rounded-full bg-[conic-gradient(from_0deg,transparent_0deg,rgba(20,184,166,0.5)_60deg,rgba(34,211,238,0.4)_120deg,transparent_180deg,transparent_360deg)] animate-spin-slow"
+                aria-hidden="true"
+              />
+              <div className="absolute -inset-3 rounded-full bg-gradient-to-br from-accent/30 to-primary-600/30 blur-md" aria-hidden="true" />
+              <div className="relative w-44 h-44 sm:w-60 sm:h-60 rounded-full overflow-hidden border-2 border-accent/40 bg-dark-800 shadow-glow-lg">
+                {showAvatar ? (
                   <img
                     src={profile.avatar}
                     alt={profile.name}
                     className="w-full h-full object-cover"
+                    onError={() => setAvatarFailed(true)}
                   />
                 ) : (
-                  <div className="w-full h-full flex items-center justify-center text-4xl sm:text-5xl font-bold text-accent bg-dark-800">
+                  <div className="w-full h-full flex items-center justify-center text-5xl sm:text-6xl font-bold text-gradient bg-dark-800">
                     {initials}
                   </div>
                 )}
               </div>
             </div>
           </div>
+        </div>
+
+        {/* Scroll indicator */}
+        <div className="hidden sm:flex justify-center mt-16" aria-hidden="true">
+          <a href="#about" className="flex flex-col items-center gap-2 text-gray-600 hover:text-accent transition-colors">
+            <span className="text-xs tracking-widest uppercase">Scroll</span>
+            <span className="block w-px h-10 bg-gradient-to-b from-accent/60 to-transparent animate-blink" />
+          </a>
         </div>
       </div>
     </section>

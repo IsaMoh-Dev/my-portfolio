@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Navigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { Lock } from 'lucide-react';
@@ -9,6 +9,19 @@ export default function AdminLogin() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
+
+  // Keep the admin panel out of search engines.
+  useEffect(() => {
+    document.title = 'Admin | Portfolio';
+    let meta = document.querySelector('meta[name="robots"]');
+    if (!meta) {
+      meta = document.createElement('meta');
+      meta.setAttribute('name', 'robots');
+      document.head.appendChild(meta);
+    }
+    meta.setAttribute('content', 'noindex, nofollow');
+    return () => meta.setAttribute('content', 'index, follow');
+  }, []);
 
   if (loading) return null;
   if (user) return <Navigate to="/admin" replace />;

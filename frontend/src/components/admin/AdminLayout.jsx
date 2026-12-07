@@ -1,4 +1,5 @@
 import { Navigate } from 'react-router-dom';
+import { useEffect } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { LogOut, LayoutDashboard } from 'lucide-react';
 import LoadingSpinner from '../LoadingSpinner';
@@ -12,6 +13,18 @@ const tabs = [
 
 export default function AdminLayout({ activeTab, onTabChange, children }) {
   const { user, loading, logout } = useAuth();
+
+  // Keep the admin panel out of search engines.
+  useEffect(() => {
+    let meta = document.querySelector('meta[name="robots"]');
+    if (!meta) {
+      meta = document.createElement('meta');
+      meta.setAttribute('name', 'robots');
+      document.head.appendChild(meta);
+    }
+    meta.setAttribute('content', 'noindex, nofollow');
+    return () => meta.setAttribute('content', 'index, follow');
+  }, []);
 
   // Wait for the auth verification request to finish before deciding to redirect.
   // Without this, every page refresh would bounce the user to /admin/login while
