@@ -2,15 +2,13 @@ import { useState, useEffect } from 'react';
 import { Plus, Pencil, Trash2, CheckCircle, X, AlertCircle } from 'lucide-react';
 import { getSkills, createSkill, updateSkill, deleteSkill } from '../../services/api';
 
-const categories = [
-  { value: 'frontend', label: 'Frontend' },
-  { value: 'backend', label: 'Backend' },
-  { value: 'database', label: 'Database' },
-  { value: 'tools', label: 'Tools & DevOps' },
-  { value: 'other', label: 'Other' },
+// Suggested categories — user can type anything they want
+const SUGGESTED_CATEGORIES = [
+  'Frontend', 'Backend', 'Database', 'Tools & DevOps',
+  'Mobile', 'AI / ML', 'Design', 'Languages', 'Other',
 ];
 
-const emptySkill = { name: '', category: 'frontend', order: 0 };
+const emptySkill = { name: '', category: 'Frontend', order: 0 };
 
 export default function SkillsManager() {
   const [skills, setSkills] = useState([]);
@@ -20,6 +18,11 @@ export default function SkillsManager() {
   const [editingId, setEditingId] = useState(null);
   const [showForm, setShowForm] = useState(false);
   const [saving, setSaving] = useState(false);
+
+  // Collect every unique category currently in the database so the
+  // datalist stays up to date with what the admin has already used.
+  const existingCategories = [...new Set(skills.map((s) => s.category).filter(Boolean))];
+  const allSuggestions = [...new Set([...SUGGESTED_CATEGORIES, ...existingCategories])];
 
   const load = () => {
     setError('');
@@ -82,7 +85,7 @@ export default function SkillsManager() {
       <div className="flex items-center justify-between mb-6">
         <div>
           <h2 className="text-xl font-bold">Skills</h2>
-          <p className="text-gray-500 text-sm">Add and manage your tech stack.</p>
+          <p className="text-gray-500 text-sm">Add and manage your skills. Type any category name you want.</p>
         </div>
         <button
           type="button"
@@ -104,25 +107,34 @@ export default function SkillsManager() {
       {showForm && (
         <form onSubmit={handleSubmit} className="card p-4 mb-6 flex flex-wrap gap-3 items-end">
           <div className="flex-1 min-w-[140px]">
-            <label className="block text-xs text-gray-400 mb-1">Name</label>
+            <label className="block text-xs text-gray-400 mb-1">Skill name</label>
             <input
               value={form.name}
               onChange={(e) => setForm({ ...form, name: e.target.value })}
               required
+              maxLength={60}
+              placeholder="e.g. React, Python, Figma"
               className="input-field"
             />
           </div>
-          <div className="w-40">
-            <label className="block text-xs text-gray-400 mb-1">Category</label>
-            <select
+          <div className="w-48">
+            <label className="block text-xs text-gray-400 mb-1">
+              Category <span className="text-gray-600">(type anything)</span>
+            </label>
+            <input
+              list="category-suggestions"
               value={form.category}
               onChange={(e) => setForm({ ...form, category: e.target.value })}
+              required
+              maxLength={40}
+              placeholder="e.g. Frontend, AI / ML"
               className="input-field"
-            >
-              {categories.map((c) => (
-                <option key={c.value} value={c.value}>{c.label}</option>
+            />
+            <datalist id="category-suggestions">
+              {allSuggestions.map((c) => (
+                <option key={c} value={c} />
               ))}
-            </select>
+            </datalist>
           </div>
           <div className="w-20">
             <label className="block text-xs text-gray-400 mb-1">Order</label>
@@ -157,7 +169,7 @@ export default function SkillsManager() {
             {skills.map((skill) => (
               <tr key={skill._id} className="border-b border-white/5 hover:bg-white/[0.02]">
                 <td className="p-3">{skill.name}</td>
-                <td className="p-3 capitalize text-gray-400">{skill.category}</td>
+                <td className="p-3 text-gray-400">{skill.category}</td>
                 <td className="p-3 text-gray-400">{skill.order}</td>
                 <td className="p-3">
                   <div className="flex gap-1">
