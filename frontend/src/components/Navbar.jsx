@@ -27,7 +27,6 @@ export default function Navbar({ profile, sections = {} }) {
     return true;
   });
 
-  // All desktop items including Blog
   const allDesktopLinks = [...navLinks, { href: '/blog', label: 'Blog', id: 'blog' }];
 
   useEffect(() => {
@@ -42,42 +41,34 @@ export default function Navbar({ profile, sections = {} }) {
       .filter(Boolean);
 
     if (!('IntersectionObserver' in window)) return;
-
     const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) setActive(entry.target.id);
-        });
-      },
+      (entries) => { entries.forEach((e) => { if (e.isIntersecting) setActive(e.target.id); }); },
       { rootMargin: '-45% 0px -50% 0px' }
     );
-
     sectionsRef.current.forEach((el) => observer.observe(el));
     return () => observer.disconnect();
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sections.skills, sections.projects, sections.testimonials]);
+  }, [sections.services, sections.skills, sections.projects, sections.testimonials]);
+
+  const isDark = theme === 'dark';
 
   return (
     <header
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
         scrolled
-          ? 'bg-dark-950/90 backdrop-blur-md border-b border-white/10 shadow-glow-sm'
+          ? isDark
+            ? 'bg-dark-950/90 backdrop-blur-md border-b border-white/10'
+            : 'bg-white/90 backdrop-blur-md border-b border-slate-200 shadow-sm'
           : 'bg-transparent'
       }`}
     >
-      {/* ── Desktop nav ─────────────────────────────────────────────────── */}
+      {/* ── Desktop ─────────────────────────────────────────────── */}
       <nav className="hidden md:grid grid-cols-[auto_1fr_auto] items-center gap-6 px-6 lg:px-10 py-4 max-w-screen-xl mx-auto">
 
-        {/* Logo — left */}
-        <a
-          href="#home"
-          className="font-logo text-xl font-black tracking-[0.18em] select-none group shrink-0"
-          aria-label="Go to top"
-        >
-          <span className="text-white group-hover:text-accent-light transition-colors duration-300">ISA</span>
+        <a href="#home" className="font-logo text-xl font-black tracking-[0.18em] shrink-0 select-none" aria-label="Home">
+          <span style={{ color: isDark ? '#f1f5f9' : '#1a2340' }}>ISA</span>
         </a>
 
-        {/* Nav links — spread equally across the middle */}
         <ul className="flex items-center justify-evenly">
           {allDesktopLinks.map((link) => (
             <li key={link.href}>
@@ -88,8 +79,10 @@ export default function Navbar({ profile, sections = {} }) {
                   after:absolute after:bottom-0 after:left-0 after:right-0
                   after:h-[2px] after:transition-all after:duration-300 after:rounded-full
                   ${active === link.id
-                    ? 'text-accent-light after:bg-accent-light after:opacity-100'
-                    : 'text-gray-300 hover:text-accent-light after:bg-accent-light after:opacity-0 hover:after:opacity-100'
+                    ? 'text-teal-500 after:bg-teal-500 after:opacity-100'
+                    : isDark
+                      ? 'text-gray-300 hover:text-teal-400 after:bg-teal-400 after:opacity-0 hover:after:opacity-100'
+                      : 'text-slate-600 hover:text-teal-600 after:bg-teal-500 after:opacity-0 hover:after:opacity-100'
                   }
                 `}
               >
@@ -99,90 +92,74 @@ export default function Navbar({ profile, sections = {} }) {
           ))}
         </ul>
 
-        {/* Right actions */}
         <div className="flex items-center gap-3 shrink-0">
           <button
             type="button"
             onClick={toggleTheme}
-            aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
-            className="social-link"
+            aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
+            className={`p-2.5 rounded-xl border transition-all ${
+              isDark
+                ? 'border-white/10 text-gray-400 hover:text-teal-400 hover:border-teal-500/40'
+                : 'border-slate-200 text-slate-500 hover:text-teal-600 hover:border-teal-300'
+            }`}
           >
-            {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
+            {isDark ? <Sun size={16} /> : <Moon size={16} />}
           </button>
-          <a href="#contact" className="btn-primary text-sm py-2 px-5">
-            Hire Me
-          </a>
+          <a href="#contact" className="btn-primary text-sm py-2 px-5">Hire Me</a>
         </div>
       </nav>
 
-      {/* ── Mobile nav bar ───────────────────────────────────────────────── */}
+      {/* ── Mobile bar ──────────────────────────────────────────── */}
       <nav className="md:hidden flex items-center justify-between px-4 py-4">
-        <a
-          href="#home"
-          className="font-logo text-lg font-black tracking-[0.18em]"
-          aria-label="Go to top"
-        >
-          <span className="text-white">ISA</span>
+        <a href="#home" className="font-logo text-lg font-black tracking-[0.18em]" aria-label="Home">
+          <span style={{ color: isDark ? '#f1f5f9' : '#1a2340' }}>ISA</span>
         </a>
-
         <div className="flex items-center gap-1">
           <button
             type="button"
             onClick={toggleTheme}
-            aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
-            className="p-2 text-gray-400 hover:text-accent-light transition-colors"
+            aria-label={isDark ? 'Switch to light' : 'Switch to dark'}
+            className={`p-2 transition-colors ${isDark ? 'text-gray-400 hover:text-teal-400' : 'text-slate-500 hover:text-teal-600'}`}
           >
-            {theme === 'dark' ? <Sun size={20} /> : <Moon size={20} />}
+            {isDark ? <Sun size={20} /> : <Moon size={20} />}
           </button>
           <button
             type="button"
             onClick={() => setMobileOpen(!mobileOpen)}
             aria-label="Toggle menu"
             aria-expanded={mobileOpen}
-            className="p-2 text-gray-400 hover:text-accent-light transition-colors"
+            className={`p-2 transition-colors ${isDark ? 'text-gray-400 hover:text-teal-400' : 'text-slate-500 hover:text-teal-600'}`}
           >
             {mobileOpen ? <X size={22} /> : <Menu size={22} />}
           </button>
         </div>
       </nav>
 
-      {/* ── Mobile dropdown ──────────────────────────────────────────────── */}
-      <div
-        className={`md:hidden overflow-hidden transition-all duration-300 ${
-          mobileOpen ? 'max-h-96 opacity-100' : 'max-h-0 opacity-0'
-        }`}
-      >
-        <div className="mx-4 mb-3 rounded-xl border border-white/10 bg-dark-900/95 backdrop-blur-md shadow-glow-sm">
+      {/* ── Mobile dropdown ─────────────────────────────────────── */}
+      <div className={`md:hidden overflow-hidden transition-all duration-300 ${mobileOpen ? 'max-h-96 opacity-100' : 'max-h-0 opacity-0'}`}>
+        <div className={`mx-4 mb-3 rounded-2xl border shadow-lg ${isDark ? 'border-white/10 bg-dark-900/95 backdrop-blur-md' : 'border-slate-200 bg-white'}`}>
           <ul className="flex flex-col p-2 gap-0.5">
-            {navLinks.map((link) => (
+            {[...navLinks, { href: '/blog', label: 'Blog', id: 'blog' }].map((link) => (
               <li key={link.href}>
                 <a
                   href={link.href}
                   onClick={() => setMobileOpen(false)}
-                  className={`block rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
+                  className={`block rounded-xl px-3 py-2.5 text-sm font-semibold tracking-wide uppercase transition-colors ${
                     active === link.id
-                      ? 'text-accent-light bg-accent/10'
-                      : 'text-gray-400 hover:text-white hover:bg-white/5'
+                      ? isDark ? 'text-teal-400 bg-teal-500/10' : 'text-teal-600 bg-teal-50'
+                      : isDark ? 'text-gray-300 hover:text-teal-400 hover:bg-white/5' : 'text-slate-600 hover:text-teal-600 hover:bg-slate-50'
                   }`}
                 >
                   {link.label}
                 </a>
               </li>
             ))}
-            <li>
-              <a
-                href="/blog"
-                onClick={() => setMobileOpen(false)}
-                className="block rounded-lg px-3 py-2.5 text-sm font-medium text-gray-400 hover:text-white hover:bg-white/5"
-              >
-                Blog
-              </a>
-            </li>
             <li className="pt-1 pb-1">
               <a
                 href="#contact"
                 onClick={() => setMobileOpen(false)}
-                className="block text-center rounded-lg px-3 py-2.5 text-sm font-semibold text-dark-950 bg-gradient-to-r from-accent to-cyan-glow"
+                className="block text-center rounded-xl px-3 py-2.5 text-sm font-bold text-white"
+                style={{ background: 'linear-gradient(135deg,#14b8a6,#22d3ee)' }}
               >
                 Hire Me
               </a>

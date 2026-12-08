@@ -3,20 +3,23 @@ import { useEffect, useState } from 'react';
 const STORAGE_KEY = 'theme';
 
 /**
- * Dark/light theme toggle. Dark is the default and the fully-designed
- * experience; light is applied by flipping a data attribute that the
- * stylesheet uses to remap the palette.
+ * Light is the default theme (ibex.et style).
+ * Dark is toggled by the sun/moon button and saved to localStorage.
+ * The theme is applied via data-theme="dark" on <html> —
+ * absence of the attribute means light.
  */
 export function useTheme() {
   const [theme, setTheme] = useState(() => {
-    if (typeof window === 'undefined') return 'dark';
-    const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved === 'light' || saved === 'dark') return saved;
-    return 'dark';
+    if (typeof window === 'undefined') return 'light';
+    return localStorage.getItem(STORAGE_KEY) === 'dark' ? 'dark' : 'light';
   });
 
   useEffect(() => {
-    document.documentElement.setAttribute('data-theme', theme);
+    if (theme === 'dark') {
+      document.documentElement.setAttribute('data-theme', 'dark');
+    } else {
+      document.documentElement.removeAttribute('data-theme');
+    }
     localStorage.setItem(STORAGE_KEY, theme);
   }, [theme]);
 

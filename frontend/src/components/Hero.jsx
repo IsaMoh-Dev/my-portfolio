@@ -19,33 +19,33 @@ export default function Hero({ profile }) {
       <div className="relative section-container py-16">
         <div className="grid lg:grid-cols-[1fr_auto] gap-12 lg:gap-20 items-center max-w-6xl mx-auto">
           <div className="animate-fade-in-up">
-            <p className="inline-flex items-center gap-2.5 mb-5 text-sm font-medium text-gray-300 rounded-full border border-accent/25 bg-accent/5 px-4 py-1.5">
+            <p className="inline-flex items-center gap-2.5 mb-5 text-sm font-medium text-slate-600 rounded-full border border-teal-200 bg-teal-50 px-4 py-1.5">
               <span className="relative flex w-2 h-2">
-                <span className="absolute inline-flex w-full h-full rounded-full bg-accent-light opacity-75 animate-ping" />
-                <span className="relative inline-flex w-2 h-2 rounded-full bg-accent" />
+                <span className="absolute inline-flex w-full h-full rounded-full bg-teal-400 opacity-75 animate-ping" />
+                <span className="relative inline-flex w-2 h-2 rounded-full bg-teal-500" />
               </span>
               Available for opportunities
             </p>
 
-            <p className="mb-2 text-accent-light text-sm font-semibold tracking-widest uppercase">
+            <p className="mb-2 text-teal-600 text-sm font-semibold tracking-widest uppercase">
               Hello, I'm
             </p>
 
-            <h1 className="text-4xl sm:text-6xl lg:text-7xl font-bold tracking-tight leading-[1.05] mb-4">
-              <span className="text-gradient">{profile?.name || 'Your Name'}</span>
+            <h1 className="text-4xl sm:text-6xl lg:text-7xl font-black tracking-tight leading-[1.05] mb-4" style={{ color: '#1a2340' }}>
+              {profile?.name || 'Your Name'}
             </h1>
 
-            <h2 className="text-xl sm:text-3xl font-medium text-gray-300 mb-5">
+            <h2 className="text-xl sm:text-3xl font-semibold mb-5" style={{ color: '#334155' }}>
               {profile?.title || 'Full Stack Developer'}
             </h2>
 
-            <p className="text-gray-400 text-base sm:text-lg leading-relaxed mb-6 max-w-xl">
+            <p className="text-slate-500 text-base sm:text-lg leading-relaxed mb-6 max-w-xl">
               {profile?.tagline || 'Building modern web apps with MERN'}
             </p>
 
             {profile?.location && (
-              <div className="flex items-center gap-2 text-gray-500 text-sm mb-8">
-                <MapPin size={15} className="text-accent" />
+              <div className="flex items-center gap-2 text-slate-400 text-sm mb-8">
+                <MapPin size={15} className="text-teal-500" />
                 <span>{profile.location}</span>
               </div>
             )}
