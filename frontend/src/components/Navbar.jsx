@@ -113,12 +113,14 @@ export default function Navbar({ profile, sections = {} }) {
         This avoids the "scattered" look that justify-evenly causes on wide screens
       */}
       <nav
-        className="hidden md:flex items-stretch"
+        className="hidden md:block"
         style={{
           maxWidth: '1200px',
           margin: '0 auto',
           padding: '0 32px',
           height: '64px',
+          display: 'flex',
+          alignItems: 'stretch',
         }}
       >
         {/* Logo */}
@@ -215,10 +217,10 @@ export default function Navbar({ profile, sections = {} }) {
         className="md:hidden"
         style={{
           display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
           padding: '0 16px',
           height: '56px',
+          alignItems: 'center',
+          justifyContent: 'space-between',
         }}
       >
         <a href="#home" className="font-logo font-black tracking-[0.2em]" style={{ fontSize: '1.1rem', color: logoColor, textDecoration: 'none' }}>
