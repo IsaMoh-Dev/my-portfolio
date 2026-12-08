@@ -5,14 +5,15 @@ import { LogOut, LayoutDashboard, Menu, X, ChevronRight } from 'lucide-react';
 import LoadingSpinner from '../LoadingSpinner';
 
 export const adminTabs = [
-  { id: 'overview', label: 'Overview' },
-  { id: 'profile', label: 'Profile' },
-  { id: 'skills', label: 'Skills' },
-  { id: 'projects', label: 'Projects' },
-  { id: 'achievements', label: 'Achievements' },
-  { id: 'testimonials', label: 'Testimonials' },
-  { id: 'blog', label: 'Blog' },
-  { id: 'messages', label: 'Messages' },
+  { id: 'overview',      label: 'Overview' },
+  { id: 'profile',       label: 'Profile' },
+  { id: 'skills',        label: 'Skills' },
+  { id: 'projects',      label: 'Projects' },
+  { id: 'services',      label: 'Services' },
+  { id: 'achievements',  label: 'Achievements' },
+  { id: 'testimonials',  label: 'Testimonials' },
+  { id: 'blog',          label: 'Blog' },
+  { id: 'messages',      label: 'Messages' },
 ];
 
 export default function AdminLayout({ activeTab, onTabChange, children }) {

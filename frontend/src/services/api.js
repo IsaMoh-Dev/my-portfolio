@@ -23,6 +23,7 @@ export const getBlogPosts = (tag) =>
 export const getBlogPost = (slug) => api.get(`/blog/${slug}`);
 export const getTestimonials = () => api.get('/testimonials');
 export const getAchievements = () => api.get('/achievements');
+export const getServices = () => api.get('/services');
 export const submitContact = (data) => api.post('/contact', data);
 export const recordVisit = () =>
   api.post('/analytics/visit').catch(() => {});
@@ -74,6 +75,11 @@ export const deleteTestimonial = (id) => api.delete(`/admin/testimonials/${id}`)
 export const createAchievement = (data) => api.post('/admin/achievements', data);
 export const updateAchievement = (id, data) => api.put(`/admin/achievements/${id}`, data);
 export const deleteAchievement = (id) => api.delete(`/admin/achievements/${id}`);
+
+// ── Admin: services ───────────────────────────────────────────────────────────
+export const createService = (data) => api.post('/admin/services', data);
+export const updateService = (id, data) => api.put(`/admin/services/${id}`, data);
+export const deleteService = (id) => api.delete(`/admin/services/${id}`);
 
 // ── Admin: messages ───────────────────────────────────────────────────────────
 export const getContacts = () => api.get('/admin/contacts');

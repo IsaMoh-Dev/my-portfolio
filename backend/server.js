@@ -15,6 +15,7 @@ import blogRoutes from './routes/blogRoutes.js';
 import testimonialRoutes from './routes/testimonialRoutes.js';
 import achievementRoutes from './routes/achievementRoutes.js';
 import analyticsRoutes from './routes/analyticsRoutes.js';
+import serviceRoutes from './routes/serviceRoutes.js';
 import Project from './models/Project.js';
 import BlogPost from './models/BlogPost.js';
 
@@ -159,6 +160,7 @@ app.use('/api/blog', blogRoutes);
 app.use('/api/testimonials', testimonialRoutes);
 app.use('/api/achievements', achievementRoutes);
 app.use('/api/analytics', analyticsRoutes);
+app.use('/api/services', serviceRoutes);
 app.use('/api/admin', adminRoutes);
 
 // ── 404 for unmatched API routes ───────────────────────────────────────────────

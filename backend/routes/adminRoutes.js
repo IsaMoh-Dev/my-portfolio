@@ -7,15 +7,10 @@ import { validate } from '../middleware/validators.js';
 import { login, verify } from '../controllers/authController.js';
 import {
   updateProfile,
-  createSkill,
-  updateSkill,
-  deleteSkill,
-  createProject,
-  updateProject,
-  deleteProject,
-  getContacts,
-  markContactRead,
-  deleteContact,
+  createSkill, updateSkill, deleteSkill,
+  createProject, updateProject, deleteProject,
+  getContacts, markContactRead, deleteContact,
+  createService, updateService, deleteService,
 } from '../controllers/adminController.js';
 import {
   listPosts,
@@ -201,5 +196,19 @@ router.delete('/achievements/:id', objectId('Invalid achievement id'), validate,
 router.get('/contacts', getContacts);
 router.patch('/contacts/:id/read', objectId('Invalid message id'), validate, markContactRead);
 router.delete('/contacts/:id', objectId('Invalid message id'), validate, deleteContact);
+
+// Services
+const serviceChain = (optional) => [
+  optional ? body('title').optional().trim().isLength({ max: 100 })
+           : body('title').trim().notEmpty().withMessage('Title required').isLength({ max: 100 }),
+  optional ? body('description').optional().trim().isLength({ max: 500 })
+           : body('description').trim().notEmpty().withMessage('Description required').isLength({ max: 500 }),
+  body('icon').optional().trim().isLength({ max: 50 }),
+  body('featured').optional().isBoolean(),
+  body('order').optional().isInt({ min: 0, max: 999 }),
+];
+router.post('/services', serviceChain(false), validate, createService);
+router.put('/services/:id', objectId('Invalid service id'), serviceChain(true), validate, updateService);
+router.delete('/services/:id', objectId('Invalid service id'), validate, deleteService);
 
 export default router;

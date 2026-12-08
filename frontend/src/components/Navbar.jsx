@@ -5,6 +5,7 @@ import { useTheme } from '../hooks/useTheme';
 const allNavLinks = [
   { href: '#home',         label: 'Home',         id: 'home' },
   { href: '#about',        label: 'About',        id: 'about' },
+  { href: '#services',     label: 'Services',     id: 'services' },
   { href: '#skills',       label: 'Skills',       id: 'skills' },
   { href: '#projects',     label: 'Projects',     id: 'projects' },
   { href: '#testimonials', label: 'Testimonials', id: 'testimonials' },
@@ -19,6 +20,7 @@ export default function Navbar({ profile, sections = {} }) {
   const { theme, toggleTheme }       = useTheme();
 
   const navLinks = allNavLinks.filter((link) => {
+    if (link.id === 'services'     && !sections.services)     return false;
     if (link.id === 'skills'       && !sections.skills)       return false;
     if (link.id === 'projects'     && !sections.projects)     return false;
     if (link.id === 'testimonials' && !sections.testimonials) return false;

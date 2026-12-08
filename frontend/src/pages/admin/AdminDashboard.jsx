@@ -6,6 +6,7 @@ import SkillsManager from '../../components/admin/SkillsManager';
 import ProjectsManager from '../../components/admin/ProjectsManager';
 import AchievementsManager from '../../components/admin/AchievementsManager';
 import TestimonialsManager from '../../components/admin/TestimonialsManager';
+import ServicesManager from '../../components/admin/ServicesManager';
 import BlogManager from '../../components/admin/BlogManager';
 import MessagesManager from '../../components/admin/MessagesManager';
 
@@ -19,6 +20,7 @@ export default function AdminDashboard() {
     projects: <ProjectsManager />,
     achievements: <AchievementsManager />,
     testimonials: <TestimonialsManager />,
+    services: <ServicesManager />,
     blog: <BlogManager />,
     messages: <MessagesManager />,
   };

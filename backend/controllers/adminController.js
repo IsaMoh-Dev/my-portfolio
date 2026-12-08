@@ -2,6 +2,7 @@ import Profile from '../models/Profile.js';
 import Skill from '../models/Skill.js';
 import Project from '../models/Project.js';
 import Contact from '../models/Contact.js';
+import Service from '../models/Service.js';
 
 // ── Profile ────────────────────────────────────────────────────────────────────
 
@@ -164,5 +165,42 @@ export const deleteContact = async (req, res) => {
     res.json({ message: 'Message deleted' });
   } catch (error) {
     res.status(500).json({ message: 'Failed to delete message' });
+  }
+};
+
+// ── Services ──────────────────────────────────────────────────────────────────
+
+export const createService = async (req, res) => {
+  try {
+    const { title, description, icon, featured, order } = req.body;
+    const service = await Service.create({ title, description, icon, featured, order });
+    res.status(201).json(service);
+  } catch (error) {
+    res.status(400).json({ message: error.message || 'Failed to create service' });
+  }
+};
+
+export const updateService = async (req, res) => {
+  try {
+    const { title, description, icon, featured, order } = req.body;
+    const service = await Service.findByIdAndUpdate(
+      req.params.id,
+      { title, description, icon, featured, order },
+      { new: true, runValidators: true }
+    );
+    if (!service) return res.status(404).json({ message: 'Service not found' });
+    res.json(service);
+  } catch (error) {
+    res.status(400).json({ message: error.message || 'Failed to update service' });
+  }
+};
+
+export const deleteService = async (req, res) => {
+  try {
+    const service = await Service.findByIdAndDelete(req.params.id);
+    if (!service) return res.status(404).json({ message: 'Service not found' });
+    res.json({ message: 'Service deleted' });
+  } catch {
+    res.status(500).json({ message: 'Failed to delete service' });
   }
 };

@@ -6,13 +6,14 @@ import Skills from '../components/Skills';
 import Projects from '../components/Projects';
 import Achievements from '../components/Achievements';
 import Testimonials from '../components/Testimonials';
+import Services from '../components/Services';
 import Contact from '../components/Contact';
 import Footer from '../components/Footer';
 import LoadingSpinner from '../components/LoadingSpinner';
 import { useFetch } from '../hooks/useFetch';
 import { useReveal } from '../hooks/useReveal';
 import {
-  getProfile, getProjects, getSkills, getTestimonials, getAchievements, recordVisit,
+  getProfile, getProjects, getSkills, getTestimonials, getAchievements, getServices, recordVisit,
 } from '../services/api';
 
 export default function Portfolio() {
@@ -21,6 +22,7 @@ export default function Portfolio() {
   const { data: skills, loading: skillsLoading, error: skillsError } = useFetch(getSkills);
   const { data: testimonials } = useFetch(getTestimonials);
   const { data: achievements } = useFetch(getAchievements);
+  const { data: services } = useFetch(getServices);
 
   // Scroll-reveal animations for all `.reveal` elements.
   useReveal();
@@ -56,6 +58,7 @@ export default function Portfolio() {
       <Navbar
         profile={profile}
         sections={{
+          services: (services || []).length > 0,
           skills: skillsList.length > 0,
           projects: projectsList.length > 0,
           testimonials: (testimonials || []).length > 0,
@@ -66,6 +69,7 @@ export default function Portfolio() {
         <About profile={profile} />
         {skillsList.length > 0 && <Skills skills={skillsList} />}
         {projectsList.length > 0 && <Projects projects={projectsList} />}
+        <Services services={services || []} />
         <Achievements achievements={achievements || []} />
         <Testimonials testimonials={testimonials || []} />
         <Contact profile={profile} />
