@@ -10,29 +10,22 @@ export const updateProfile = async (req, res) => {
   try {
     // Whitelist only known profile fields — never merge raw req.body onto the document
     const {
-      name,
-      title,
-      tagline,
-      bio,
-      avatar,
-      email,
-      location,
-      resumeUrl,
-      social,
-      stats,
+      name, title, tagline, bio, avatar, email, phone,
+      location, resumeUrl, social, stats,
     } = req.body;
 
     const update = {
-      ...(name !== undefined && { name }),
-      ...(title !== undefined && { title }),
-      ...(tagline !== undefined && { tagline }),
-      ...(bio !== undefined && { bio }),
-      ...(avatar !== undefined && { avatar }),
-      ...(email !== undefined && { email }),
-      ...(location !== undefined && { location }),
+      ...(name      !== undefined && { name }),
+      ...(title     !== undefined && { title }),
+      ...(tagline   !== undefined && { tagline }),
+      ...(bio       !== undefined && { bio }),
+      ...(avatar    !== undefined && { avatar }),
+      ...(email     !== undefined && { email }),
+      ...(phone     !== undefined && { phone }),
+      ...(location  !== undefined && { location }),
       ...(resumeUrl !== undefined && { resumeUrl }),
-      ...(social !== undefined && { social }),
-      ...(stats !== undefined && { stats }),
+      ...(social    !== undefined && { social }),
+      ...(stats     !== undefined && { stats }),
     };
 
     let profile = await Profile.findOne();

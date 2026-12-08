@@ -10,9 +10,13 @@ const emptyForm = {
   bio: '',
   avatar: '',
   email: '',
+  phone: '',
   location: '',
   resumeUrl: '',
-  social: { github: '', linkedin: '', twitter: '' },
+  social: {
+    github: '', linkedin: '', twitter: '',
+    telegram: '', instagram: '', youtube: '', facebook: '', website: '',
+  },
   stats: { projects: 0, experience: 0, clients: 0 },
 };
 
@@ -36,9 +40,14 @@ export default function ProfileForm() {
           location: p.location || '',
           resumeUrl: p.resumeUrl || '',
           social: {
-            github: p.social?.github || '',
-            linkedin: p.social?.linkedin || '',
-            twitter: p.social?.twitter || '',
+            github:    p.social?.github    || '',
+            linkedin:  p.social?.linkedin  || '',
+            twitter:   p.social?.twitter   || '',
+            telegram:  p.social?.telegram  || '',
+            instagram: p.social?.instagram || '',
+            youtube:   p.social?.youtube   || '',
+            facebook:  p.social?.facebook  || '',
+            website:   p.social?.website   || '',
           },
           stats: {
             projects: p.stats?.projects ?? 0,
@@ -139,6 +148,10 @@ export default function ProfileForm() {
             <input name="email" type="email" value={form.email} onChange={handleChange} className="input-field" />
           </div>
           <div>
+            <label className="block text-sm text-gray-400 mb-1">Phone / WhatsApp</label>
+            <input name="phone" value={form.phone || ''} onChange={handleChange} className="input-field" placeholder="+251 9XX XXX XXXX" />
+          </div>
+          <div>
             <label className="block text-sm text-gray-400 mb-1">Location</label>
             <input name="location" value={form.location} onChange={handleChange} className="input-field" />
           </div>
@@ -159,17 +172,38 @@ export default function ProfileForm() {
           <div className="grid sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-sm text-gray-400 mb-1">GitHub</label>
-              <input name="github" value={form.social.github} onChange={handleSocial} className="input-field" />
+              <input name="github" value={form.social.github} onChange={handleSocial} className="input-field" placeholder="https://github.com/username" />
             </div>
             <div>
               <label className="block text-sm text-gray-400 mb-1">LinkedIn</label>
-              <input name="linkedin" value={form.social.linkedin} onChange={handleSocial} className="input-field" />
+              <input name="linkedin" value={form.social.linkedin} onChange={handleSocial} className="input-field" placeholder="https://linkedin.com/in/username" />
+            </div>
+            <div>
+              <label className="block text-sm text-gray-400 mb-1">Telegram</label>
+              <input name="telegram" value={form.social.telegram} onChange={handleSocial} className="input-field" placeholder="https://t.me/username" />
             </div>
             <div>
               <label className="block text-sm text-gray-400 mb-1">Twitter / X</label>
-              <input name="twitter" value={form.social.twitter} onChange={handleSocial} className="input-field" />
+              <input name="twitter" value={form.social.twitter} onChange={handleSocial} className="input-field" placeholder="https://twitter.com/username" />
+            </div>
+            <div>
+              <label className="block text-sm text-gray-400 mb-1">Instagram</label>
+              <input name="instagram" value={form.social.instagram} onChange={handleSocial} className="input-field" placeholder="https://instagram.com/username" />
+            </div>
+            <div>
+              <label className="block text-sm text-gray-400 mb-1">YouTube</label>
+              <input name="youtube" value={form.social.youtube} onChange={handleSocial} className="input-field" placeholder="https://youtube.com/@channel" />
+            </div>
+            <div>
+              <label className="block text-sm text-gray-400 mb-1">Facebook</label>
+              <input name="facebook" value={form.social.facebook} onChange={handleSocial} className="input-field" placeholder="https://facebook.com/username" />
+            </div>
+            <div>
+              <label className="block text-sm text-gray-400 mb-1">Website / Portfolio</label>
+              <input name="website" value={form.social.website} onChange={handleSocial} className="input-field" placeholder="https://yourwebsite.com" />
             </div>
           </div>
+          <p className="text-xs text-gray-500">Leave empty to hide. Only filled links appear on the site.</p>
         </div>
 
         <div className="card p-5 space-y-4">

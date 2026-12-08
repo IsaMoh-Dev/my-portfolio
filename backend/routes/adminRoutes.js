@@ -93,6 +93,7 @@ router.put(
     body('email').optional().trim().isEmail().withMessage('Valid email required'),
     body('avatar').optional({ checkFalsy: true }).isURL().withMessage('Avatar must be a URL'),
     body('resumeUrl').optional({ checkFalsy: true }).isURL().withMessage('Resume must be a URL'),
+    body('phone').optional().trim().isLength({ max: 30 }),
     body('social.*').optional({ checkFalsy: true }).isURL().withMessage('Social links must be URLs'),
     body('stats.*').optional().isInt({ min: 0, max: 10000 }),
   ],

@@ -1,12 +1,46 @@
 import { useState } from 'react';
-import { Github, Linkedin, Mail, MapPin, Twitter, Download } from 'lucide-react';
+import { Github, Linkedin, Mail, MapPin, Twitter, Download, Send, Instagram, Youtube, Globe } from 'lucide-react';
+
+function SocialLinks({ social, email, size = 18 }) {
+  const links = [
+    { key: 'github',    icon: Github,    label: 'GitHub' },
+    { key: 'linkedin',  icon: Linkedin,  label: 'LinkedIn' },
+    { key: 'telegram',  icon: Send,      label: 'Telegram' },
+    { key: 'twitter',   icon: Twitter,   label: 'Twitter / X' },
+    { key: 'instagram', icon: Instagram, label: 'Instagram' },
+    { key: 'youtube',   icon: Youtube,   label: 'YouTube' },
+    { key: 'facebook',  icon: Globe,     label: 'Facebook' },
+    { key: 'website',   icon: Globe,     label: 'Website' },
+  ].filter((l) => social?.[l.key]);
+
+  return (
+    <div className="flex items-center gap-3 flex-wrap">
+      {links.map(({ key, icon: Icon, label }) => (
+        <a
+          key={key}
+          href={social[key]}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="social-link"
+          aria-label={label}
+        >
+          <Icon size={size} />
+        </a>
+      ))}
+      {email && (
+        <a href={`mailto:${email}`} className="social-link" aria-label="Email">
+          <Mail size={size} />
+        </a>
+      )}
+    </div>
+  );
+}
 
 export default function Hero({ profile }) {
   const [avatarFailed, setAvatarFailed] = useState(false);
   const social = profile?.social || {};
   const initials =
     profile?.name?.split(' ').map((n) => n[0]).join('').slice(0, 2) || '?';
-
   const showAvatar = profile?.avatar && !avatarFailed;
 
   return (
@@ -66,28 +100,7 @@ export default function Hero({ profile }) {
               )}
             </div>
 
-            <div className="flex items-center gap-3">
-              {social.github && (
-                <a href={social.github} target="_blank" rel="noopener noreferrer" className="social-link" aria-label="GitHub">
-                  <Github size={18} />
-                </a>
-              )}
-              {social.linkedin && (
-                <a href={social.linkedin} target="_blank" rel="noopener noreferrer" className="social-link" aria-label="LinkedIn">
-                  <Linkedin size={18} />
-                </a>
-              )}
-              {social.twitter && (
-                <a href={social.twitter} target="_blank" rel="noopener noreferrer" className="social-link" aria-label="Twitter / X">
-                  <Twitter size={18} />
-                </a>
-              )}
-              {profile?.email && (
-                <a href={`mailto:${profile.email}`} className="social-link" aria-label="Email">
-                  <Mail size={18} />
-                </a>
-              )}
-            </div>
+            <SocialLinks social={social} email={profile?.email} />
           </div>
 
           <div className="flex justify-center lg:justify-end">

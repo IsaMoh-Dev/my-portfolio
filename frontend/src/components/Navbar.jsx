@@ -1,15 +1,16 @@
 import { useState, useEffect, useRef } from 'react';
+import { Link } from 'react-router-dom';
 import { Menu, X, Sun, Moon } from 'lucide-react';
 import { useTheme } from '../hooks/useTheme';
 
 const allNavLinks = [
-  { href: '#home',         label: 'Home',         id: 'home' },
-  { href: '#about',        label: 'About',        id: 'about' },
-  { href: '#services',     label: 'Services',     id: 'services' },
-  { href: '#skills',       label: 'Skills',       id: 'skills' },
-  { href: '#projects',     label: 'Projects',     id: 'projects' },
-  { href: '#testimonials', label: 'Testimonials', id: 'testimonials' },
-  { href: '#contact',      label: 'Contact',      id: 'contact' },
+  { href: '#home',         label: 'Home',         id: 'home',         page: false },
+  { href: '#about',        label: 'About',        id: 'about',        page: false },
+  { href: '/services',     label: 'Services',     id: 'services',     page: true  },
+  { href: '#skills',       label: 'Skills',       id: 'skills',       page: false },
+  { href: '#projects',     label: 'Projects',     id: 'projects',     page: false },
+  { href: '#testimonials', label: 'Testimonials', id: 'testimonials', page: false },
+  { href: '#contact',      label: 'Contact',      id: 'contact',      page: false },
 ];
 
 export default function Navbar({ profile, sections = {} }) {
@@ -20,16 +21,17 @@ export default function Navbar({ profile, sections = {} }) {
   const isDark                       = theme === 'dark';
 
   const navLinks = allNavLinks.filter((link) => {
-    if (link.id === 'services'     && !sections.services)     return false;
+    // Services page is always shown (it has its own /services route)
     if (link.id === 'skills'       && !sections.skills)       return false;
     if (link.id === 'projects'     && !sections.projects)     return false;
     if (link.id === 'testimonials' && !sections.testimonials) return false;
     return true;
   });
 
+  // Desktop = nav links + Blog
   const allDesktopLinks = [
     ...navLinks,
-    { href: '/blog', label: 'Blog', id: 'blog' },
+    { href: '/blog', label: 'Blog', id: 'blog', page: true },
   ];
 
   useEffect(() => {
@@ -77,24 +79,31 @@ export default function Navbar({ profile, sections = {} }) {
           ISA
         </a>
 
-        {/* Nav links — centered, uppercase */}
-        <ul className="flex items-center gap-0 flex-1 justify-center">
+        {/* Nav links — evenly distributed across full center */}
+        <ul className="flex items-stretch flex-1 justify-between mx-4">
           {allDesktopLinks.map((link) => {
             const isActive = active === link.id;
+            const linkStyle = {
+              color: isActive ? linkActive : linkBase,
+              borderBottom: isActive ? `3px solid ${linkActive}` : '3px solid transparent',
+              borderTop: '3px solid transparent',
+            };
+            const className = "inline-flex items-center px-2 h-16 text-xs font-semibold tracking-[0.1em] uppercase transition-colors duration-200 whitespace-nowrap";
+            const hoverHandlers = {
+              onMouseEnter: (e) => { if (!isActive) e.currentTarget.style.color = linkHover; },
+              onMouseLeave: (e) => { if (!isActive) e.currentTarget.style.color = linkBase; },
+            };
             return (
-              <li key={link.href}>
-                <a
-                  href={link.href}
-                  className="relative inline-flex items-center px-4 h-16 text-xs font-semibold tracking-[0.1em] uppercase transition-colors duration-200"
-                  style={{
-                    color: isActive ? linkActive : linkBase,
-                    borderBottom: isActive ? `3px solid ${linkActive}` : '3px solid transparent',
-                  }}
-                  onMouseEnter={(e) => { if (!isActive) e.currentTarget.style.color = linkHover; }}
-                  onMouseLeave={(e) => { if (!isActive) e.currentTarget.style.color = linkBase; }}
-                >
-                  {link.label}
-                </a>
+              <li key={link.href} className="flex items-stretch">
+                {link.page ? (
+                  <Link to={link.href} className={className} style={linkStyle} {...hoverHandlers}>
+                    {link.label}
+                  </Link>
+                ) : (
+                  <a href={link.href} className={className} style={linkStyle} {...hoverHandlers}>
+                    {link.label}
+                  </a>
+                )}
               </li>
             );
           })}

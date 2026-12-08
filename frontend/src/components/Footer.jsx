@@ -1,4 +1,15 @@
-import { Github, Linkedin, Twitter, Mail, ArrowUp, MapPin } from 'lucide-react';
+import { Github, Linkedin, Twitter, Mail, ArrowUp, MapPin, Send, Instagram, Youtube, Globe } from 'lucide-react';
+
+const SOCIAL_ICONS = [
+  { key: 'github',    icon: Github,    label: 'GitHub' },
+  { key: 'linkedin',  icon: Linkedin,  label: 'LinkedIn' },
+  { key: 'telegram',  icon: Send,      label: 'Telegram' },
+  { key: 'twitter',   icon: Twitter,   label: 'Twitter' },
+  { key: 'instagram', icon: Instagram, label: 'Instagram' },
+  { key: 'youtube',   icon: Youtube,   label: 'YouTube' },
+  { key: 'facebook',  icon: Globe,     label: 'Facebook' },
+  { key: 'website',   icon: Globe,     label: 'Website' },
+];
 
 export default function Footer({ profile }) {
   const year = new Date().getFullYear();
@@ -20,43 +31,20 @@ export default function Footer({ profile }) {
             <p className="text-sm leading-relaxed" style={{ color: '#94a3b8' }}>
               {profile?.tagline || 'Full Stack Developer building modern web applications.'}
             </p>
-            <div className="flex items-center gap-3 mt-6">
-              {social.github && (
+            <div className="flex items-center gap-3 mt-6 flex-wrap">
+              {SOCIAL_ICONS.filter((s) => social[s.key]).map(({ key, icon: Icon, label }) => (
                 <a
-                  href={social.github}
+                  key={key}
+                  href={social[key]}
                   target="_blank"
                   rel="noopener noreferrer"
-                  aria-label="GitHub"
-                  className="p-2 rounded-lg transition-all hover:-translate-y-1"
+                  aria-label={label}
+                  className="p-2 rounded-lg transition-all hover:-translate-y-1 hover:text-teal-400"
                   style={{ background: 'rgba(255,255,255,0.08)', color: '#94a3b8' }}
                 >
-                  <Github size={18} />
+                  <Icon size={18} />
                 </a>
-              )}
-              {social.linkedin && (
-                <a
-                  href={social.linkedin}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="LinkedIn"
-                  className="p-2 rounded-lg transition-all hover:-translate-y-1"
-                  style={{ background: 'rgba(255,255,255,0.08)', color: '#94a3b8' }}
-                >
-                  <Linkedin size={18} />
-                </a>
-              )}
-              {social.twitter && (
-                <a
-                  href={social.twitter}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="Twitter"
-                  className="p-2 rounded-lg transition-all hover:-translate-y-1"
-                  style={{ background: 'rgba(255,255,255,0.08)', color: '#94a3b8' }}
-                >
-                  <Twitter size={18} />
-                </a>
-              )}
+              ))}
             </div>
           </div>
 
