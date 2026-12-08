@@ -13,11 +13,11 @@ const allNavLinks = [
 ];
 
 export default function Navbar({ profile, sections = {} }) {
-  const [scrolled, setScrolled]     = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [active, setActive]         = useState('home');
   const sectionsRef                  = useRef([]);
   const { theme, toggleTheme }       = useTheme();
+  const isDark                       = theme === 'dark';
 
   const navLinks = allNavLinks.filter((link) => {
     if (link.id === 'services'     && !sections.services)     return false;
@@ -27,13 +27,10 @@ export default function Navbar({ profile, sections = {} }) {
     return true;
   });
 
-  const allDesktopLinks = [...navLinks, { href: '/blog', label: 'Blog', id: 'blog' }];
-
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
+  const allDesktopLinks = [
+    ...navLinks,
+    { href: '/blog', label: 'Blog', id: 'blog' },
+  ];
 
   useEffect(() => {
     sectionsRef.current = navLinks
@@ -50,85 +47,106 @@ export default function Navbar({ profile, sections = {} }) {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sections.services, sections.skills, sections.projects, sections.testimonials]);
 
-  const isDark = theme === 'dark';
+  /* ── Shared styles ───────────────────────────────────────────── */
+  const navBg      = isDark ? '#0c0e1a'  : '#ffffff';
+  const borderCol  = isDark ? 'rgba(255,255,255,0.08)' : '#e8edf5';
+  const logoColor  = isDark ? '#f1f5f9'  : '#1a2340';
+  const linkBase   = isDark ? '#cbd5e1'  : '#374151';
+  const linkActive = '#14b8a6';
+  const linkHover  = '#14b8a6';
 
   return (
     <header
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-        scrolled
-          ? isDark
-            ? 'bg-dark-950/90 backdrop-blur-md border-b border-white/10'
-            : 'bg-white/90 backdrop-blur-md border-b border-slate-200 shadow-sm'
-          : 'bg-transparent'
-      }`}
+      className="fixed top-0 left-0 right-0 z-50 transition-all duration-300"
+      style={{
+        background: navBg,
+        borderBottom: `1px solid ${borderCol}`,
+        boxShadow: '0 2px 20px rgba(0,0,0,0.06)',
+      }}
     >
       {/* ── Desktop ─────────────────────────────────────────────── */}
-      <nav className="hidden md:grid grid-cols-[auto_1fr_auto] items-center gap-6 px-6 lg:px-10 py-4 max-w-screen-xl mx-auto">
+      <nav className="hidden md:flex items-center justify-between gap-4 px-6 lg:px-12 py-0 max-w-screen-xl mx-auto h-16">
 
-        <a href="#home" className="font-logo text-xl font-black tracking-[0.18em] shrink-0 select-none" aria-label="Home">
-          <span style={{ color: isDark ? '#f1f5f9' : '#1a2340' }}>ISA</span>
+        {/* Logo */}
+        <a
+          href="#home"
+          className="font-logo font-black tracking-[0.2em] text-xl shrink-0 select-none"
+          style={{ color: logoColor }}
+          aria-label="Home"
+        >
+          ISA
         </a>
 
-        <ul className="flex items-center justify-evenly">
-          {allDesktopLinks.map((link) => (
-            <li key={link.href}>
-              <a
-                href={link.href}
-                className={`
-                  relative pb-1 text-xs font-semibold tracking-[0.12em] uppercase transition-colors duration-200
-                  after:absolute after:bottom-0 after:left-0 after:right-0
-                  after:h-[2px] after:transition-all after:duration-300 after:rounded-full
-                  ${active === link.id
-                    ? 'text-teal-500 after:bg-teal-500 after:opacity-100'
-                    : isDark
-                      ? 'text-gray-300 hover:text-teal-400 after:bg-teal-400 after:opacity-0 hover:after:opacity-100'
-                      : 'text-slate-600 hover:text-teal-600 after:bg-teal-500 after:opacity-0 hover:after:opacity-100'
-                  }
-                `}
-              >
-                {link.label}
-              </a>
-            </li>
-          ))}
+        {/* Nav links — centered, uppercase */}
+        <ul className="flex items-center gap-0 flex-1 justify-center">
+          {allDesktopLinks.map((link) => {
+            const isActive = active === link.id;
+            return (
+              <li key={link.href}>
+                <a
+                  href={link.href}
+                  className="relative inline-flex items-center px-4 h-16 text-xs font-semibold tracking-[0.1em] uppercase transition-colors duration-200"
+                  style={{
+                    color: isActive ? linkActive : linkBase,
+                    borderBottom: isActive ? `3px solid ${linkActive}` : '3px solid transparent',
+                  }}
+                  onMouseEnter={(e) => { if (!isActive) e.currentTarget.style.color = linkHover; }}
+                  onMouseLeave={(e) => { if (!isActive) e.currentTarget.style.color = linkBase; }}
+                >
+                  {link.label}
+                </a>
+              </li>
+            );
+          })}
         </ul>
 
+        {/* Right: theme toggle + CTA */}
         <div className="flex items-center gap-3 shrink-0">
           <button
             type="button"
             onClick={toggleTheme}
-            aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
-            className={`p-2.5 rounded-xl border transition-all ${
-              isDark
-                ? 'border-white/10 text-gray-400 hover:text-teal-400 hover:border-teal-500/40'
-                : 'border-slate-200 text-slate-500 hover:text-teal-600 hover:border-teal-300'
-            }`}
+            aria-label={isDark ? 'Switch to light' : 'Switch to dark'}
+            className="p-2 rounded-lg transition-colors"
+            style={{ color: isDark ? '#94a3b8' : '#6b7280' }}
           >
-            {isDark ? <Sun size={16} /> : <Moon size={16} />}
+            {isDark ? <Sun size={18} /> : <Moon size={18} />}
           </button>
-          <a href="#contact" className="btn-primary text-sm py-2 px-5">Hire Me</a>
+          <a
+            href="#contact"
+            className="text-xs font-bold uppercase tracking-widest text-white px-5 py-2.5 rounded-lg transition-all"
+            style={{ background: 'linear-gradient(135deg,#14b8a6,#0ea5e9)', boxShadow: '0 4px 14px rgba(20,184,166,0.3)' }}
+          >
+            Hire Me
+          </a>
         </div>
       </nav>
 
       {/* ── Mobile bar ──────────────────────────────────────────── */}
-      <nav className="md:hidden flex items-center justify-between px-4 py-4">
-        <a href="#home" className="font-logo text-lg font-black tracking-[0.18em]" aria-label="Home">
-          <span style={{ color: isDark ? '#f1f5f9' : '#1a2340' }}>ISA</span>
+      <nav className="md:hidden flex items-center justify-between px-4 py-0 h-14">
+        <a
+          href="#home"
+          className="font-logo font-black tracking-[0.2em] text-lg"
+          style={{ color: logoColor }}
+        >
+          ISA
         </a>
         <div className="flex items-center gap-1">
           <button
             type="button"
             onClick={toggleTheme}
-            aria-label={isDark ? 'Switch to light' : 'Switch to dark'}
-            className={`p-2 transition-colors ${isDark ? 'text-gray-400 hover:text-teal-400' : 'text-slate-500 hover:text-teal-600'}`}
+            className="p-2 rounded-lg"
+            style={{ color: isDark ? '#94a3b8' : '#6b7280' }}
+            aria-label="Toggle theme"
           >
-            {isDark ? <Sun size={20} /> : <Moon size={20} />}
+            {isDark ? <Sun size={18} /> : <Moon size={18} />}
           </button>
           <button
             type="button"
             onClick={() => setMobileOpen(!mobileOpen)}
             aria-label="Toggle menu"
             aria-expanded={mobileOpen}
-            className={`p-2 transition-colors ${isDark ? 'text-gray-400 hover:text-teal-400' : 'text-slate-500 hover:text-teal-600'}`}
+            className="p-2 rounded-lg"
+            style={{ color: isDark ? '#94a3b8' : '#6b7280' }}
           >
             {mobileOpen ? <X size={22} /> : <Menu size={22} />}
           </button>
@@ -136,30 +154,40 @@ export default function Navbar({ profile, sections = {} }) {
       </nav>
 
       {/* ── Mobile dropdown ─────────────────────────────────────── */}
-      <div className={`md:hidden overflow-hidden transition-all duration-300 ${mobileOpen ? 'max-h-96 opacity-100' : 'max-h-0 opacity-0'}`}>
-        <div className={`mx-4 mb-3 rounded-2xl border shadow-lg ${isDark ? 'border-white/10 bg-dark-900/95 backdrop-blur-md' : 'border-slate-200 bg-white'}`}>
-          <ul className="flex flex-col p-2 gap-0.5">
-            {[...navLinks, { href: '/blog', label: 'Blog', id: 'blog' }].map((link) => (
-              <li key={link.href}>
-                <a
-                  href={link.href}
-                  onClick={() => setMobileOpen(false)}
-                  className={`block rounded-xl px-3 py-2.5 text-sm font-semibold tracking-wide uppercase transition-colors ${
-                    active === link.id
-                      ? isDark ? 'text-teal-400 bg-teal-500/10' : 'text-teal-600 bg-teal-50'
-                      : isDark ? 'text-gray-300 hover:text-teal-400 hover:bg-white/5' : 'text-slate-600 hover:text-teal-600 hover:bg-slate-50'
-                  }`}
-                >
-                  {link.label}
-                </a>
-              </li>
-            ))}
-            <li className="pt-1 pb-1">
+      <div
+        className={`md:hidden overflow-hidden transition-all duration-300 ${
+          mobileOpen ? 'max-h-screen opacity-100' : 'max-h-0 opacity-0'
+        }`}
+      >
+        <div
+          className="border-t"
+          style={{ background: navBg, borderColor: borderCol }}
+        >
+          <ul className="flex flex-col px-4 py-3 gap-1">
+            {[...navLinks, { href: '/blog', label: 'Blog', id: 'blog' }].map((link) => {
+              const isActive = active === link.id;
+              return (
+                <li key={link.href}>
+                  <a
+                    href={link.href}
+                    onClick={() => setMobileOpen(false)}
+                    className="block rounded-lg px-4 py-2.5 text-sm font-semibold tracking-wide uppercase transition-colors"
+                    style={{
+                      color: isActive ? '#14b8a6' : (isDark ? '#cbd5e1' : '#374151'),
+                      background: isActive ? 'rgba(20,184,166,0.08)' : 'transparent',
+                    }}
+                  >
+                    {link.label}
+                  </a>
+                </li>
+              );
+            })}
+            <li className="pt-2">
               <a
                 href="#contact"
                 onClick={() => setMobileOpen(false)}
-                className="block text-center rounded-xl px-3 py-2.5 text-sm font-bold text-white"
-                style={{ background: 'linear-gradient(135deg,#14b8a6,#22d3ee)' }}
+                className="block text-center rounded-lg px-4 py-3 text-sm font-bold uppercase tracking-widest text-white"
+                style={{ background: 'linear-gradient(135deg,#14b8a6,#0ea5e9)' }}
               >
                 Hire Me
               </a>
