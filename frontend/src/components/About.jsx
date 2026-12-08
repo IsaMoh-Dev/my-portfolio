@@ -11,7 +11,7 @@ export default function About({ profile }) {
   const stats = Object.entries(profile?.stats || {}).filter(([, value]) => value > 0);
 
   return (
-    <section id="about" className="py-24 section-alt relative overflow-hidden">
+    <section id="about" className="py-24 section-about relative overflow-hidden">
       <div className="glow-orb w-80 h-80 bg-accent/5 top-10 left-[-10%]" aria-hidden="true" />
 
       <div className="section-container max-w-5xl">

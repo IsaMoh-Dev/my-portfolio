@@ -40,7 +40,7 @@ export default function Skills({ skills = [] }) {
     : skills.filter((s) => (s.category || 'Other') === activeCategory);
 
   return (
-    <section id="skills" className="py-24 relative overflow-hidden">
+    <section id="skills" className="py-24 section-skills relative overflow-hidden">
       <div className="glow-orb w-80 h-80 bg-primary-600/8 bottom-[-10%] right-[-8%]" aria-hidden="true" />
 
       <div className="section-container max-w-6xl">

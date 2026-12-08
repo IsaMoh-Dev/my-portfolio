@@ -28,6 +28,7 @@
     @apply mx-auto max-w-7xl px-4 sm:px-6 lg:px-8;
   }
 
+  /* section-alt kept for admin panel compatibility */
   .section-alt {
     @apply bg-dark-900/60;
   }
@@ -47,11 +48,57 @@
   }
 
   /* ── Backgrounds ──────────────────────────────────────────────── */
+
+  /* Hero — deep dark with strong teal glow from top */
   .hero-gradient {
     background:
-      radial-gradient(ellipse 70% 50% at 50% -10%, rgba(20, 184, 166, 0.14), transparent),
-      radial-gradient(ellipse 40% 30% at 85% 20%, rgba(34, 211, 238, 0.06), transparent),
-      radial-gradient(ellipse 40% 40% at 10% 80%, rgba(99, 102, 241, 0.05), transparent);
+      radial-gradient(ellipse 80% 60% at 50% -5%, rgba(20, 184, 166, 0.22) 0%, transparent 65%),
+      radial-gradient(ellipse 50% 40% at 90% 10%, rgba(34, 211, 238, 0.10) 0%, transparent 60%),
+      radial-gradient(ellipse 40% 50% at 5%  90%, rgba(99, 102, 241, 0.08) 0%, transparent 60%),
+      #050508;
+  }
+
+  /* About — dark navy shifted */
+  .section-about {
+    background:
+      radial-gradient(ellipse 60% 50% at 0% 50%, rgba(99, 102, 241, 0.09) 0%, transparent 70%),
+      #0a0a14;
+  }
+
+  /* Skills — dark with subtle warm top edge */
+  .section-skills {
+    background:
+      radial-gradient(ellipse 70% 40% at 100% 0%, rgba(20, 184, 166, 0.10) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 50% at 0%  100%, rgba(34, 211, 238, 0.07) 0%, transparent 60%),
+      #050508;
+  }
+
+  /* Projects — slightly elevated surface */
+  .section-projects {
+    background:
+      radial-gradient(ellipse 80% 50% at 50% 100%, rgba(99, 102, 241, 0.08) 0%, transparent 60%),
+      #0a0a14;
+  }
+
+  /* Achievements — deep with right-side accent */
+  .section-achievements {
+    background:
+      radial-gradient(ellipse 60% 60% at 100% 50%, rgba(20, 184, 166, 0.09) 0%, transparent 60%),
+      #050508;
+  }
+
+  /* Testimonials — subtle mid-tone */
+  .section-testimonials {
+    background:
+      radial-gradient(ellipse 70% 50% at 20% 50%, rgba(34, 211, 238, 0.07) 0%, transparent 60%),
+      #0a0a14;
+  }
+
+  /* Contact — dark with centered glow */
+  .section-contact {
+    background:
+      radial-gradient(ellipse 60% 70% at 50% 100%, rgba(20, 184, 166, 0.12) 0%, transparent 60%),
+      #050508;
   }
 
   .grid-pattern {
@@ -204,7 +251,13 @@ html[data-theme='light'] .card {
   backdrop-filter: none;
 }
 
-html[data-theme='light'] .section-alt { background-color: #eef0f4; }
+html[data-theme='light'] .section-alt       { background-color: #eef0f4; }
+html[data-theme='light'] .section-about     { background: linear-gradient(135deg, #eef0f4 0%, #e8f4f3 100%); }
+html[data-theme='light'] .section-skills    { background: #f6f7f9; }
+html[data-theme='light'] .section-projects  { background: linear-gradient(180deg, #eef0f4 0%, #f6f7f9 100%); }
+html[data-theme='light'] .section-achievements  { background: #f6f7f9; }
+html[data-theme='light'] .section-testimonials  { background: #eef0f4; }
+html[data-theme='light'] .section-contact   { background: linear-gradient(180deg, #f6f7f9 0%, #e8f4f3 100%); }
 
 html[data-theme='light'] .hero-gradient {
   background:

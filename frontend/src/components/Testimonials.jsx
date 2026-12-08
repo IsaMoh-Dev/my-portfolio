@@ -19,7 +19,7 @@ export default function Testimonials({ testimonials = [] }) {
   if (testimonials.length === 0) return null;
 
   return (
-    <section id="testimonials" className="py-24 relative overflow-hidden">
+    <section id="testimonials" className="py-24 section-testimonials relative overflow-hidden">
       <div className="glow-orb w-80 h-80 bg-primary-600/8 top-[-10%] right-[-8%]" aria-hidden="true" />
 
       <div className="section-container max-w-6xl">

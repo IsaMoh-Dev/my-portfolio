@@ -140,7 +140,7 @@ export default function Projects({ projects = [] }) {
   const hasFilterUI = projects.length > 3 || categories.length > 2;
 
   return (
-    <section id="projects" className="py-24 section-alt relative overflow-hidden">
+    <section id="projects" className="py-24 section-projects relative overflow-hidden">
       <div className="glow-orb w-96 h-96 bg-accent/5 top-[-5%] left-[-10%]" aria-hidden="true" />
 
       <div className="section-container max-w-6xl">

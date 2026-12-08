@@ -30,7 +30,7 @@ export default function Contact({ profile }) {
   };
 
   return (
-    <section id="contact" className="py-24 relative overflow-hidden">
+    <section id="contact" className="py-24 section-contact relative overflow-hidden">
       <div className="glow-orb w-80 h-80 bg-accent/8 bottom-[-15%] left-[20%]" aria-hidden="true" />
 
       <div className="section-container max-w-5xl">

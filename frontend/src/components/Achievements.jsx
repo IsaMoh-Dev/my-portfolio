@@ -16,7 +16,7 @@ export default function Achievements({ achievements = [] }) {
   };
 
   return (
-    <section id="achievements" className="py-24 section-alt relative overflow-hidden">
+    <section id="achievements" className="py-24 section-achievements relative overflow-hidden">
       <div className="glow-orb w-80 h-80 bg-accent/5 bottom-[-10%] left-[-8%]" aria-hidden="true" />
 
       <div className="section-container max-w-5xl">

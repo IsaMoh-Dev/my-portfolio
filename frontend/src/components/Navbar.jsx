@@ -73,7 +73,6 @@ export default function Navbar({ profile, sections = {} }) {
           aria-label="Go to top"
         >
           <span className="text-white group-hover:text-accent-light transition-colors duration-300">ISA</span>
-          <span className="text-gradient">.</span>
         </a>
 
         {/* Nav links — spread equally across the middle */}
@@ -83,12 +82,12 @@ export default function Navbar({ profile, sections = {} }) {
               <a
                 href={link.href}
                 className={`
-                  relative px-2 py-1.5 text-sm font-medium tracking-wide transition-colors duration-200
-                  after:absolute after:bottom-0 after:left-1/2 after:-translate-x-1/2
-                  after:h-px after:transition-all after:duration-300
+                  relative pb-1 text-xs font-semibold tracking-[0.12em] uppercase transition-colors duration-200
+                  after:absolute after:bottom-0 after:left-0 after:right-0
+                  after:h-[2px] after:transition-all after:duration-300 after:rounded-full
                   ${active === link.id
-                    ? 'text-accent-light after:w-full after:bg-accent-light'
-                    : 'text-gray-400 hover:text-white after:w-0 hover:after:w-full after:bg-white/40'
+                    ? 'text-accent-light after:bg-accent-light after:opacity-100'
+                    : 'text-gray-300 hover:text-accent-light after:bg-accent-light after:opacity-0 hover:after:opacity-100'
                   }
                 `}
               >
@@ -122,7 +121,6 @@ export default function Navbar({ profile, sections = {} }) {
           aria-label="Go to top"
         >
           <span className="text-white">ISA</span>
-          <span className="text-gradient">.</span>
         </a>
 
         <div className="flex items-center gap-1">
