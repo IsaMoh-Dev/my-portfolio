@@ -80,24 +80,24 @@ export default function Navbar({ profile, sections = {} }) {
       {/* ─── DESKTOP (md and above) ─────────────────────── */}
       <div className="hidden md:flex items-stretch h-16 max-w-6xl mx-auto px-6 lg:px-8">
 
-        {/* Logo */}
+        {/* Logo — fixed width so links can be truly centered */}
         <a
           href="#home"
-          className="font-logo font-black tracking-widest text-xl flex items-center mr-6 shrink-0"
-          style={{ color: logoClr, textDecoration: 'none' }}
+          className="font-logo font-black tracking-widest text-xl flex items-center shrink-0"
+          style={{ color: logoClr, textDecoration: 'none', minWidth: '80px' }}
         >
           ISA
         </a>
 
-        {/* Links — natural side-by-side, no forced spreading */}
-        <nav className="flex items-stretch flex-1">
+        {/* Links — centered as a group in the available space */}
+        <nav className="flex items-stretch flex-1 justify-center">
           {links.map((link) => (
             <NavItem key={link.href} link={link} />
           ))}
         </nav>
 
-        {/* Right actions */}
-        <div className="flex items-center gap-3 shrink-0 ml-4">
+        {/* Right actions — fixed min-width matching logo side */}
+        <div className="flex items-center gap-3 shrink-0" style={{ minWidth: '80px', justifyContent: 'flex-end' }}>
           <button
             type="button"
             onClick={toggleTheme}
