@@ -1,4 +1,4 @@
-import { Github, Linkedin, Twitter, Mail, ArrowUp, MapPin, Send, Instagram, Youtube, Globe } from 'lucide-react';
+import { Github, Linkedin, Twitter, Mail, ArrowUp, MapPin, Send, Instagram, Youtube, Globe, Phone } from 'lucide-react';
 
 const SOCIAL_ICONS = [
   { key: 'github',    icon: Github,    label: 'GitHub' },
@@ -88,6 +88,17 @@ export default function Footer({ profile }) {
                     className="hover:text-teal-400 transition-colors break-all"
                   >
                     {profile.email}
+                  </a>
+                </div>
+              )}
+              {profile?.phone && (
+                <div className="flex items-center gap-3 text-sm" style={{ color: '#94a3b8' }}>
+                  <Phone size={16} className="text-teal-400 shrink-0" />
+                  <a
+                    href={`tel:${profile.phone}`}
+                    className="hover:text-teal-400 transition-colors"
+                  >
+                    {profile.phone}
                   </a>
                 </div>
               )}
