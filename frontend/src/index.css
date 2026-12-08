@@ -88,21 +88,15 @@
   /* ── Section backgrounds ────────────────────────────────────── */
   /* Alternating white / very-light-gray like ibex.et */
   .section-about {
-    background: #f7f9fc;
-    background-image: radial-gradient(circle, rgba(26,35,64,0.04) 1px, transparent 1px);
-    background-size: 32px 32px;
+    background: #ffffff;
   }
-  .section-skills        { background: #ffffff; }
+  .section-skills        { background: #f7f9fc; }
   .section-projects {
-    background: #f7f9fc;
-    background-image: radial-gradient(circle, rgba(26,35,64,0.04) 1px, transparent 1px);
-    background-size: 32px 32px;
+    background: #ffffff;
   }
-  .section-achievements  { background: #ffffff; }
+  .section-achievements  { background: #f7f9fc; }
   .section-testimonials {
-    background: #f7f9fc;
-    background-image: radial-gradient(circle, rgba(26,35,64,0.04) 1px, transparent 1px);
-    background-size: 32px 32px;
+    background: #ffffff;
   }
   .section-contact       { background: #ffffff; }
   .section-alt           { background: #f7f9fc; }
@@ -276,9 +270,7 @@ html[data-theme='dark'] .hero-gradient::before {
 html[data-theme='dark'] .section-about,
 html[data-theme='dark'] .section-projects,
 html[data-theme='dark'] .section-testimonials {
-  background-color: #0c0e1a;
-  background-image: radial-gradient(circle, rgba(20,184,166,0.08) 1px, transparent 1px);
-  background-size: 32px 32px;
+  background: #0c0e1a;
 }
 html[data-theme='dark'] .section-skills,
 html[data-theme='dark'] .section-achievements,
