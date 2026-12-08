@@ -51,8 +51,8 @@ export const updateProfile = async (req, res) => {
 
 export const createSkill = async (req, res) => {
   try {
-    const { name, category, order } = req.body;
-    const skill = await Skill.create({ name, category, order });
+    const { name, category, icon, order } = req.body;
+    const skill = await Skill.create({ name, category, icon, order });
     res.status(201).json(skill);
   } catch (error) {
     res.status(400).json({ message: error.message || 'Failed to create skill' });
@@ -61,10 +61,10 @@ export const createSkill = async (req, res) => {
 
 export const updateSkill = async (req, res) => {
   try {
-    const { name, category, order } = req.body;
+    const { name, category, icon, order } = req.body;
     const skill = await Skill.findByIdAndUpdate(
       req.params.id,
-      { name, category, order },
+      { name, category, icon, order },
       { new: true, runValidators: true }
     );
     if (!skill) return res.status(404).json({ message: 'Skill not found' });

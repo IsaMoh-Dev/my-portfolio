@@ -3,14 +3,10 @@ import mongoose from 'mongoose';
 const skillSchema = new mongoose.Schema(
   {
     name: { type: String, required: true, trim: true, maxlength: 60 },
-    // Category is a free-form string — no enum restriction so the admin
-    // can create any grouping they want (e.g. "AI / ML", "Mobile", etc.)
-    category: {
-      type: String,
-      default: 'other',
-      trim: true,
-      maxlength: 40,
-    },
+    // Free-form category — any string the admin types (Frontend, Backend, AI / ML, etc.)
+    category: { type: String, default: 'Other', trim: true, maxlength: 40 },
+    // URL to the skill icon/logo (Cloudinary upload or any public image URL)
+    icon: { type: String, default: '', trim: true },
     order: { type: Number, default: 0 },
   },
   { timestamps: true }

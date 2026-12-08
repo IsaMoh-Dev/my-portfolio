@@ -1,82 +1,84 @@
-// Accent palette cycles through these for unknown / custom categories
-const ACCENT_PALETTE = [
-  { border: 'border-blue-500/30',   text: 'text-blue-300',   glow: 'hover:shadow-[0_0_16px_-4px_rgba(59,130,246,0.4)]',   dot: 'bg-blue-400' },
-  { border: 'border-emerald-500/30',text: 'text-emerald-300',glow: 'hover:shadow-[0_0_16px_-4px_rgba(16,185,129,0.4)]',  dot: 'bg-emerald-400' },
-  { border: 'border-amber-500/30',  text: 'text-amber-300',  glow: 'hover:shadow-[0_0_16px_-4px_rgba(245,158,11,0.4)]',  dot: 'bg-amber-400' },
-  { border: 'border-purple-500/30', text: 'text-purple-300', glow: 'hover:shadow-[0_0_16px_-4px_rgba(168,85,247,0.4)]',  dot: 'bg-purple-400' },
-  { border: 'border-pink-500/30',   text: 'text-pink-300',   glow: 'hover:shadow-[0_0_16px_-4px_rgba(236,72,153,0.4)]',  dot: 'bg-pink-400' },
-  { border: 'border-cyan-500/30',   text: 'text-cyan-300',   glow: 'hover:shadow-[0_0_16px_-4px_rgba(6,182,212,0.4)]',   dot: 'bg-cyan-400' },
-  { border: 'border-orange-500/30', text: 'text-orange-300', glow: 'hover:shadow-[0_0_16px_-4px_rgba(249,115,22,0.4)]',  dot: 'bg-orange-400' },
-  { border: 'border-gray-500/30',   text: 'text-gray-300',   glow: 'hover:shadow-[0_0_16px_-4px_rgba(107,114,128,0.4)]', dot: 'bg-gray-400' },
-];
+import { useState } from 'react';
 
-// Pick a consistent accent for any category string
-const accentCache = {};
-let accentIndex = 0;
-function getAccent(category) {
-  const key = category.toLowerCase();
-  if (!accentCache[key]) {
-    accentCache[key] = ACCENT_PALETTE[accentIndex % ACCENT_PALETTE.length];
-    accentIndex++;
-  }
-  return accentCache[key];
+function SkillCard({ skill }) {
+  const [imgFailed, setImgFailed] = useState(false);
+
+  return (
+    <div className="card card-hover p-5 flex flex-col items-center gap-3 text-center group">
+      <div className="w-14 h-14 rounded-xl bg-dark-800/80 border border-white/5 flex items-center justify-center overflow-hidden group-hover:border-accent/20 transition-colors">
+        {skill.icon && !imgFailed ? (
+          <img
+            src={skill.icon}
+            alt={skill.name}
+            className="w-10 h-10 object-contain"
+            loading="lazy"
+            onError={() => setImgFailed(true)}
+          />
+        ) : (
+          <span className="text-xl font-bold text-gradient">
+            {skill.name.slice(0, 2)}
+          </span>
+        )}
+      </div>
+      <p className="text-sm font-medium text-gray-200 group-hover:text-accent-light transition-colors leading-tight">
+        {skill.name}
+      </p>
+    </div>
+  );
 }
 
 export default function Skills({ skills = [] }) {
+  const [activeCategory, setActiveCategory] = useState('All');
+
   if (skills.length === 0) return null;
 
-  // Group skills by their category — works with any string, not just fixed values
-  const grouped = skills.reduce((acc, skill) => {
-    const cat = skill.category || 'Other';
-    if (!acc[cat]) acc[cat] = [];
-    acc[cat].push(skill);
-    return acc;
-  }, {});
+  // Build unique ordered category list
+  const categories = ['All', ...new Set(skills.map((s) => s.category || 'Other'))];
 
-  // Section title: use the most common category if only one type, otherwise "Skills"
-  const categories = Object.keys(grouped);
-  const sectionTitle = categories.length === 1 ? categories[0] : 'Skills';
+  const filtered = activeCategory === 'All'
+    ? skills
+    : skills.filter((s) => (s.category || 'Other') === activeCategory);
 
   return (
     <section id="skills" className="py-24 relative overflow-hidden">
       <div className="glow-orb w-80 h-80 bg-primary-600/8 bottom-[-10%] right-[-8%]" aria-hidden="true" />
 
-      <div className="section-container max-w-5xl">
-        <div className="reveal mb-12">
+      <div className="section-container max-w-6xl">
+        <div className="reveal mb-10">
           <span className="section-eyebrow">Skills</span>
           <h2 className="section-title">
-            My <span className="text-gradient">{sectionTitle}</span>
+            My <span className="text-gradient">Skills</span>
           </h2>
           <p className="text-gray-500 mt-3 max-w-xl">
             The tools and technologies I use to design, build, and ship applications.
           </p>
         </div>
 
-        <div className="grid sm:grid-cols-2 gap-6">
-          {categories.map((category, i) => {
-            const items = grouped[category];
-            const accent = getAccent(category);
-            return (
-              <div key={category} className={`card p-6 reveal reveal-delay-${(i % 4) + 1}`}>
-                <div className="flex items-center gap-2.5 mb-5">
-                  <span className={`w-1.5 h-1.5 rounded-full ${accent.dot}`} />
-                  <h3 className="text-sm font-semibold text-gray-300 uppercase tracking-wide">
-                    {category}
-                  </h3>
-                </div>
-                <div className="flex flex-wrap gap-2.5">
-                  {items.map((skill) => (
-                    <span
-                      key={skill._id || skill.name}
-                      className={`px-3.5 py-1.5 rounded-lg text-sm border bg-white/[0.02] ${accent.border} ${accent.text} ${accent.glow} transition-all duration-300 hover:-translate-y-0.5 cursor-default`}
-                    >
-                      {skill.name}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            );
-          })}
+        {/* Category filter tabs */}
+        <div className="reveal flex flex-wrap gap-2 mb-8" role="group" aria-label="Filter by category">
+          {categories.map((cat) => (
+            <button
+              key={cat}
+              type="button"
+              onClick={() => setActiveCategory(cat)}
+              className={`px-4 py-1.5 rounded-full text-sm font-medium border transition-all duration-200 ${
+                activeCategory === cat
+                  ? 'bg-accent text-dark-950 border-accent shadow-glow-sm'
+                  : 'text-gray-400 border-white/10 hover:border-accent/30 hover:text-gray-200'
+              }`}
+            >
+              {cat}
+            </button>
+          ))}
+        </div>
+
+        {/* Skills grid */}
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4">
+          {filtered.map((skill, i) => (
+            <div key={skill._id} className={`reveal reveal-delay-${(i % 4) + 1}`}>
+              <SkillCard skill={skill} />
+            </div>
+          ))}
         </div>
       </div>
     </section>

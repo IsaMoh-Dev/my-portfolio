@@ -1,14 +1,14 @@
 import { useState, useEffect } from 'react';
 import { Plus, Pencil, Trash2, CheckCircle, X, AlertCircle } from 'lucide-react';
 import { getSkills, createSkill, updateSkill, deleteSkill } from '../../services/api';
+import MediaInput from './MediaInput';
 
-// Suggested categories — user can type anything they want
 const SUGGESTED_CATEGORIES = [
   'Frontend', 'Backend', 'Database', 'Tools & DevOps',
-  'Mobile', 'AI / ML', 'Design', 'Languages', 'Other',
+  'Mobile', 'AI / ML', 'Cloud', 'Design', 'Languages', 'Other',
 ];
 
-const emptySkill = { name: '', category: 'Frontend', order: 0 };
+const emptySkill = { name: '', category: 'Frontend', icon: '', order: 0 };
 
 export default function SkillsManager() {
   const [skills, setSkills] = useState([]);
@@ -19,8 +19,6 @@ export default function SkillsManager() {
   const [showForm, setShowForm] = useState(false);
   const [saving, setSaving] = useState(false);
 
-  // Collect every unique category currently in the database so the
-  // datalist stays up to date with what the admin has already used.
   const existingCategories = [...new Set(skills.map((s) => s.category).filter(Boolean))];
   const allSuggestions = [...new Set([...SUGGESTED_CATEGORIES, ...existingCategories])];
 
@@ -28,7 +26,7 @@ export default function SkillsManager() {
     setError('');
     getSkills()
       .then((res) => setSkills(res.data))
-      .catch(() => setError('Failed to load skills. Please try again.'))
+      .catch(() => setError('Failed to load skills.'))
       .finally(() => setLoading(false));
   };
 
@@ -42,7 +40,7 @@ export default function SkillsManager() {
   };
 
   const handleEdit = (skill) => {
-    setForm({ name: skill.name, category: skill.category, order: skill.order || 0 });
+    setForm({ name: skill.name, category: skill.category, icon: skill.icon || '', order: skill.order || 0 });
     setEditingId(skill._id);
     setShowForm(true);
     setError('');
@@ -53,11 +51,9 @@ export default function SkillsManager() {
     setSaving(true);
     setError('');
     try {
-      if (editingId) {
-        await updateSkill(editingId, form);
-      } else {
-        await createSkill(form);
-      }
+      const payload = { ...form, icon: form.icon || undefined };
+      if (editingId) await updateSkill(editingId, payload);
+      else await createSkill(payload);
       resetForm();
       load();
     } catch (err) {
@@ -85,7 +81,10 @@ export default function SkillsManager() {
       <div className="flex items-center justify-between mb-6">
         <div>
           <h2 className="text-xl font-bold">Skills</h2>
-          <p className="text-gray-500 text-sm">Add and manage your skills. Type any category name you want.</p>
+          <p className="text-gray-500 text-sm">
+            Each skill gets its own card with an icon on the public site.
+            Upload an icon or paste a logo URL (e.g. from devicons.github.io).
+          </p>
         </div>
         <button
           type="button"
@@ -104,39 +103,78 @@ export default function SkillsManager() {
         </div>
       )}
 
+      {/* Quick icon source tip */}
+      <div className="card p-3 mb-5 text-xs text-gray-500 flex items-start gap-2">
+        <span className="text-accent mt-0.5">💡</span>
+        <span>
+          Free skill icons at{' '}
+          <a href="https://devicons.github.io/devicon/devicon.git/" target="_blank" rel="noopener noreferrer" className="text-accent-light hover:underline">
+            devicon.dev
+          </a>
+          {' '}— right-click any icon → Copy image address, then paste the URL below.
+          Or upload your own image.
+        </span>
+      </div>
+
       {showForm && (
-        <form onSubmit={handleSubmit} className="card p-4 mb-6 flex flex-wrap gap-3 items-end">
-          <div className="flex-1 min-w-[140px]">
-            <label className="block text-xs text-gray-400 mb-1">Skill name</label>
-            <input
-              value={form.name}
-              onChange={(e) => setForm({ ...form, name: e.target.value })}
-              required
-              maxLength={60}
-              placeholder="e.g. React, Python, Figma"
-              className="input-field"
-            />
+        <form onSubmit={handleSubmit} className="card p-5 mb-6 space-y-4 max-w-xl">
+          <div className="grid sm:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-xs text-gray-400 mb-1">Skill name *</label>
+              <input
+                value={form.name}
+                onChange={(e) => setForm({ ...form, name: e.target.value })}
+                required
+                maxLength={60}
+                placeholder="e.g. React"
+                className="input-field"
+              />
+            </div>
+            <div>
+              <label className="block text-xs text-gray-400 mb-1">
+                Category <span className="text-gray-600">(type anything)</span>
+              </label>
+              <input
+                list="cat-suggestions"
+                value={form.category}
+                onChange={(e) => setForm({ ...form, category: e.target.value })}
+                required
+                maxLength={40}
+                placeholder="e.g. Frontend"
+                className="input-field"
+              />
+              <datalist id="cat-suggestions">
+                {allSuggestions.map((c) => <option key={c} value={c} />)}
+              </datalist>
+            </div>
           </div>
-          <div className="w-48">
-            <label className="block text-xs text-gray-400 mb-1">
-              Category <span className="text-gray-600">(type anything)</span>
-            </label>
-            <input
-              list="category-suggestions"
-              value={form.category}
-              onChange={(e) => setForm({ ...form, category: e.target.value })}
-              required
-              maxLength={40}
-              placeholder="e.g. Frontend, AI / ML"
-              className="input-field"
-            />
-            <datalist id="category-suggestions">
-              {allSuggestions.map((c) => (
-                <option key={c} value={c} />
-              ))}
-            </datalist>
-          </div>
-          <div className="w-20">
+
+          <MediaInput
+            id="skill-icon"
+            label="Icon / Logo (optional but recommended)"
+            value={form.icon}
+            onChange={(url) => setForm({ ...form, icon: url })}
+            hint="Upload a PNG/SVG or paste a URL. Shown as a card icon on the site."
+          />
+
+          {/* Live preview */}
+          {(form.icon || form.name) && (
+            <div className="flex items-center gap-3 p-3 card">
+              <div className="w-10 h-10 rounded-lg bg-dark-800 flex items-center justify-center overflow-hidden shrink-0">
+                {form.icon ? (
+                  <img src={form.icon} alt={form.name} className="w-8 h-8 object-contain" />
+                ) : (
+                  <span className="text-lg font-bold text-accent">{form.name[0]}</span>
+                )}
+              </div>
+              <div>
+                <p className="text-sm font-medium">{form.name || 'Skill name'}</p>
+                <p className="text-xs text-gray-500">{form.category}</p>
+              </div>
+            </div>
+          )}
+
+          <div className="w-24">
             <label className="block text-xs text-gray-400 mb-1">Order</label>
             <input
               type="number"
@@ -145,63 +183,60 @@ export default function SkillsManager() {
               className="input-field"
             />
           </div>
-          <button type="submit" disabled={saving} className="btn-primary text-sm py-2">
-            <CheckCircle size={16} />
-            {saving ? 'Saving...' : editingId ? 'Update' : 'Add'}
-          </button>
-          <button type="button" onClick={resetForm} className="btn-outline text-sm py-2">
-            <X size={16} />
-          </button>
+
+          <div className="flex gap-2">
+            <button type="submit" disabled={saving} className="btn-primary text-sm">
+              <CheckCircle size={16} />
+              {saving ? 'Saving...' : editingId ? 'Update' : 'Add Skill'}
+            </button>
+            <button type="button" onClick={resetForm} className="btn-outline text-sm">
+              <X size={16} />
+              Cancel
+            </button>
+          </div>
         </form>
       )}
 
-      <div className="card overflow-hidden">
-        <table className="w-full text-sm">
-          <thead>
-            <tr className="border-b border-white/10 text-gray-400 text-left">
-              <th className="p-3 font-medium">Name</th>
-              <th className="p-3 font-medium">Category</th>
-              <th className="p-3 font-medium">Order</th>
-              <th className="p-3 font-medium w-24">Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {skills.map((skill) => (
-              <tr key={skill._id} className="border-b border-white/5 hover:bg-white/[0.02]">
-                <td className="p-3">{skill.name}</td>
-                <td className="p-3 text-gray-400">{skill.category}</td>
-                <td className="p-3 text-gray-400">{skill.order}</td>
-                <td className="p-3">
-                  <div className="flex gap-1">
-                    <button
-                      type="button"
-                      onClick={() => handleEdit(skill)}
-                      className="p-1.5 text-gray-400 hover:text-accent"
-                      title="Edit skill"
-                    >
-                      <Pencil size={15} />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleDelete(skill._id)}
-                      className="p-1.5 text-gray-400 hover:text-red-400"
-                      title="Delete skill"
-                    >
-                      <Trash2 size={15} />
-                    </button>
-                  </div>
-                </td>
-              </tr>
-            ))}
-            {skills.length === 0 && (
-              <tr>
-                <td colSpan={4} className="p-6 text-center text-gray-500">
-                  No skills yet. Add your first one.
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
+      {/* Skills grid preview */}
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 mb-6">
+        {skills.map((skill) => (
+          <div key={skill._id} className="card p-3 flex items-center gap-3 group">
+            <div className="w-9 h-9 rounded-lg bg-dark-800 flex items-center justify-center overflow-hidden shrink-0">
+              {skill.icon ? (
+                <img src={skill.icon} alt={skill.name} className="w-7 h-7 object-contain" />
+              ) : (
+                <span className="text-sm font-bold text-accent">{skill.name[0]}</span>
+              )}
+            </div>
+            <div className="flex-1 min-w-0">
+              <p className="text-sm font-medium truncate">{skill.name}</p>
+              <p className="text-xs text-gray-500 truncate">{skill.category}</p>
+            </div>
+            <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity shrink-0">
+              <button
+                type="button"
+                onClick={() => handleEdit(skill)}
+                className="p-1 text-gray-400 hover:text-accent"
+                title="Edit"
+              >
+                <Pencil size={13} />
+              </button>
+              <button
+                type="button"
+                onClick={() => handleDelete(skill._id)}
+                className="p-1 text-gray-400 hover:text-red-400"
+                title="Delete"
+              >
+                <Trash2 size={13} />
+              </button>
+            </div>
+          </div>
+        ))}
+        {skills.length === 0 && (
+          <p className="col-span-full text-gray-500 text-sm text-center card p-6">
+            No skills yet. Add your first one.
+          </p>
+        )}
       </div>
     </div>
   );

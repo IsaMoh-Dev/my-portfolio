@@ -109,6 +109,7 @@ router.put(
 const skillChain = [
   body('name').trim().notEmpty().withMessage('Skill name required').isLength({ max: 60 }),
   body('category').optional().trim().isLength({ max: 40 }),
+  body('icon').optional({ checkFalsy: true }).isURL().withMessage('Icon must be a valid URL'),
   body('order').optional().isInt({ min: 0, max: 999 }),
 ];
 router.post('/skills', skillChain, validate, createSkill);
@@ -118,6 +119,7 @@ router.put(
   [
     body('name').optional().trim().isLength({ max: 60 }),
     body('category').optional().trim().isLength({ max: 40 }),
+    body('icon').optional({ checkFalsy: true }).isURL().withMessage('Icon must be a valid URL'),
     body('order').optional().isInt({ min: 0, max: 999 }),
   ],
   validate,
