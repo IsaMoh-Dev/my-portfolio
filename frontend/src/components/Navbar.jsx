@@ -9,7 +9,6 @@ const allNavLinks = [
   { href: '/services',     label: 'Services',     id: 'services',     page: true  },
   { href: '#skills',       label: 'Skills',       id: 'skills',       page: false },
   { href: '#projects',     label: 'Projects',     id: 'projects',     page: false },
-  { href: '#testimonials', label: 'Testimonials', id: 'testimonials', page: false },
   { href: '#contact',      label: 'Contact',      id: 'contact',      page: false },
 ];
 
@@ -21,21 +20,20 @@ export default function Navbar({ profile, sections = {} }) {
   const isDark                       = theme === 'dark';
 
   const navLinks = allNavLinks.filter((link) => {
-    // Services page is always shown (it has its own /services route)
-    if (link.id === 'skills'       && !sections.skills)       return false;
-    if (link.id === 'projects'     && !sections.projects)     return false;
-    if (link.id === 'testimonials' && !sections.testimonials) return false;
+    if (link.id === 'skills'    && !sections.skills)    return false;
+    if (link.id === 'projects'  && !sections.projects)  return false;
     return true;
   });
 
-  // Desktop = nav links + Blog
-  const allDesktopLinks = [
+  // Desktop adds Blog at the end
+  const desktopLinks = [
     ...navLinks,
     { href: '/blog', label: 'Blog', id: 'blog', page: true },
   ];
 
   useEffect(() => {
-    sectionsRef.current = navLinks
+    const anchors = navLinks.filter((l) => !l.page);
+    sectionsRef.current = anchors
       .map((link) => document.getElementById(link.id))
       .filter(Boolean);
 
@@ -47,121 +45,164 @@ export default function Navbar({ profile, sections = {} }) {
     sectionsRef.current.forEach((el) => observer.observe(el));
     return () => observer.disconnect();
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sections.services, sections.skills, sections.projects, sections.testimonials]);
+  }, [sections.skills, sections.projects]);
 
-  /* ── Shared styles ───────────────────────────────────────────── */
-  const navBg      = isDark ? '#0c0e1a'  : '#ffffff';
-  const borderCol  = isDark ? 'rgba(255,255,255,0.08)' : '#e8edf5';
-  const logoColor  = isDark ? '#f1f5f9'  : '#1a2340';
-  const linkBase   = isDark ? '#cbd5e1'  : '#374151';
-  const linkActive = '#14b8a6';
-  const linkHover  = '#14b8a6';
+  const navBg     = isDark ? '#0c0e1a' : '#ffffff';
+  const borderCol = isDark ? 'rgba(255,255,255,0.08)' : '#e8edf5';
+  const logoColor = isDark ? '#f1f5f9' : '#1a2340';
+  const linkBase  = isDark ? '#94a3b8' : '#4b5563';
+  const linkAct   = '#14b8a6';
+
+  /* ── Link item used for both anchor and page links ── */
+  const NavLink = ({ link }) => {
+    const isActive = active === link.id;
+    const style = {
+      display: 'inline-flex',
+      alignItems: 'center',
+      height: '64px',
+      padding: '0 14px',
+      fontSize: '0.72rem',
+      fontWeight: 700,
+      letterSpacing: '0.08em',
+      textTransform: 'uppercase',
+      color: isActive ? linkAct : linkBase,
+      borderBottom: `3px solid ${isActive ? linkAct : 'transparent'}`,
+      borderTop: '3px solid transparent',
+      transition: 'color 0.18s, border-color 0.18s',
+      whiteSpace: 'nowrap',
+      textDecoration: 'none',
+      cursor: 'pointer',
+    };
+    const handlers = {
+      onMouseEnter: (e) => {
+        if (!isActive) {
+          e.currentTarget.style.color = linkAct;
+          e.currentTarget.style.borderBottomColor = linkAct;
+        }
+      },
+      onMouseLeave: (e) => {
+        if (!isActive) {
+          e.currentTarget.style.color = linkBase;
+          e.currentTarget.style.borderBottomColor = 'transparent';
+        }
+      },
+    };
+
+    if (link.page) {
+      return <Link to={link.href} style={style} {...handlers}>{link.label}</Link>;
+    }
+    return <a href={link.href} style={style} {...handlers}>{link.label}</a>;
+  };
 
   return (
     <header
-      className="fixed top-0 left-0 right-0 z-50 transition-all duration-300"
+      className="fixed top-0 left-0 right-0 z-50"
       style={{
         background: navBg,
         borderBottom: `1px solid ${borderCol}`,
-        boxShadow: '0 2px 20px rgba(0,0,0,0.06)',
+        boxShadow: '0 1px 12px rgba(0,0,0,0.07)',
       }}
     >
-      {/* ── Desktop ─────────────────────────────────────────────── */}
+      {/* ════════════════ DESKTOP ════════════════ */}
       {/*
-        Layout: [ISA logo] [nav links — full width center] [theme + Hire Me]
-        The key is: logo and right-side must be EQUAL widths so the center
-        links are truly centered. We use a fixed width for both sides.
+        Standard professional layout (GitHub/Stripe/ibex.et style):
+        - Whole nav has a max-width wrapper
+        - Logo left, links right of logo with a gap, CTA at far right
+        - Links are NOT spread across the full width — they sit naturally
+          side by side with consistent 0 internal gap (padding handles spacing)
+        This avoids the "scattered" look that justify-evenly causes on wide screens
       */}
-      <nav className="hidden md:flex items-stretch h-16 max-w-screen-xl mx-auto px-6 lg:px-10">
+      <nav
+        className="hidden md:flex items-stretch"
+        style={{
+          maxWidth: '1200px',
+          margin: '0 auto',
+          padding: '0 32px',
+          height: '64px',
+        }}
+      >
+        {/* Logo */}
+        <a
+          href="#home"
+          className="font-logo font-black tracking-[0.2em]"
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            fontSize: '1.2rem',
+            color: logoColor,
+            textDecoration: 'none',
+            marginRight: '32px',
+            flexShrink: 0,
+          }}
+          aria-label="Home"
+        >
+          ISA
+        </a>
 
-        {/* Logo — fixed width left */}
-        <div className="flex items-center" style={{ width: '120px', flexShrink: 0 }}>
-          <a href="#home" className="font-logo font-black tracking-[0.2em] text-xl select-none" style={{ color: logoColor }} aria-label="Home">
-            ISA
-          </a>
-        </div>
-
-        {/* Nav links — take all remaining space, spread evenly */}
-        <ul className="flex items-stretch flex-1 justify-evenly">
-          {allDesktopLinks.map((link) => {
-            const isActive = active === link.id;
-            const baseStyle = {
-              display: 'inline-flex',
-              alignItems: 'center',
-              height: '100%',
-              padding: '0 8px',
-              fontSize: '0.7rem',
-              fontWeight: 700,
-              letterSpacing: '0.1em',
-              textTransform: 'uppercase',
-              color: isActive ? linkActive : linkBase,
-              borderBottom: isActive ? `3px solid ${linkActive}` : '3px solid transparent',
-              borderTop: '3px solid transparent',
-              transition: 'color 0.2s, border-color 0.2s',
-              whiteSpace: 'nowrap',
-              textDecoration: 'none',
-            };
-            return (
-              <li key={link.href} style={{ display: 'flex', alignItems: 'stretch' }}>
-                {link.page ? (
-                  <Link
-                    to={link.href}
-                    style={baseStyle}
-                    onMouseEnter={(e) => { if (!isActive) { e.currentTarget.style.color = linkHover; e.currentTarget.style.borderBottomColor = linkHover; } }}
-                    onMouseLeave={(e) => { if (!isActive) { e.currentTarget.style.color = linkBase; e.currentTarget.style.borderBottomColor = 'transparent'; } }}
-                  >
-                    {link.label}
-                  </Link>
-                ) : (
-                  <a
-                    href={link.href}
-                    style={baseStyle}
-                    onMouseEnter={(e) => { if (!isActive) { e.currentTarget.style.color = linkHover; e.currentTarget.style.borderBottomColor = linkHover; } }}
-                    onMouseLeave={(e) => { if (!isActive) { e.currentTarget.style.color = linkBase; e.currentTarget.style.borderBottomColor = 'transparent'; } }}
-                  >
-                    {link.label}
-                  </a>
-                )}
-              </li>
-            );
-          })}
+        {/* Nav links — packed together, natural width */}
+        <ul
+          style={{
+            display: 'flex',
+            alignItems: 'stretch',
+            listStyle: 'none',
+            margin: 0,
+            padding: 0,
+            flex: 1,
+          }}
+        >
+          {desktopLinks.map((link) => (
+            <li key={link.href} style={{ display: 'flex', alignItems: 'stretch' }}>
+              <NavLink link={link} />
+            </li>
+          ))}
         </ul>
 
-        {/* Right side — fixed width matching logo, flex end */}
-        <div className="flex items-center justify-end gap-3" style={{ width: '120px', flexShrink: 0 }}>
+        {/* Right: theme toggle + Hire Me */}
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: '12px',
+            flexShrink: 0,
+          }}
+        >
           <button
             type="button"
             onClick={toggleTheme}
-            aria-label={isDark ? 'Switch to light' : 'Switch to dark'}
+            aria-label={isDark ? 'Light mode' : 'Dark mode'}
             style={{
-              padding: '6px',
-              borderRadius: '8px',
-              color: isDark ? '#94a3b8' : '#6b7280',
-              background: 'transparent',
-              border: 'none',
-              cursor: 'pointer',
               display: 'flex',
               alignItems: 'center',
+              justifyContent: 'center',
+              width: '34px',
+              height: '34px',
+              borderRadius: '8px',
+              border: `1px solid ${isDark ? 'rgba(255,255,255,0.1)' : '#e2e8f0'}`,
+              background: 'transparent',
+              color: isDark ? '#94a3b8' : '#6b7280',
+              cursor: 'pointer',
             }}
           >
-            {isDark ? <Sun size={18} /> : <Moon size={18} />}
+            {isDark ? <Sun size={16} /> : <Moon size={16} />}
           </button>
+
           <a
             href="#contact"
             style={{
               display: 'inline-flex',
               alignItems: 'center',
-              padding: '8px 16px',
+              height: '38px',
+              padding: '0 20px',
               borderRadius: '8px',
-              fontSize: '0.75rem',
-              fontWeight: 700,
+              fontSize: '0.72rem',
+              fontWeight: 800,
               letterSpacing: '0.08em',
               textTransform: 'uppercase',
               color: '#ffffff',
               background: 'linear-gradient(135deg,#14b8a6,#0ea5e9)',
               textDecoration: 'none',
-              whiteSpace: 'nowrap',
               boxShadow: '0 3px 10px rgba(20,184,166,0.3)',
+              whiteSpace: 'nowrap',
             }}
           >
             Hire Me
@@ -169,22 +210,26 @@ export default function Navbar({ profile, sections = {} }) {
         </div>
       </nav>
 
-      {/* ── Mobile bar ──────────────────────────────────────────── */}
-      <nav className="md:hidden flex items-center justify-between px-4 py-0 h-14">
-        <a
-          href="#home"
-          className="font-logo font-black tracking-[0.2em] text-lg"
-          style={{ color: logoColor }}
-        >
+      {/* ════════════════ MOBILE BAR ════════════════ */}
+      <nav
+        className="md:hidden"
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          padding: '0 16px',
+          height: '56px',
+        }}
+      >
+        <a href="#home" className="font-logo font-black tracking-[0.2em]" style={{ fontSize: '1.1rem', color: logoColor, textDecoration: 'none' }}>
           ISA
         </a>
-        <div className="flex items-center gap-1">
+        <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
           <button
             type="button"
             onClick={toggleTheme}
-            className="p-2 rounded-lg"
-            style={{ color: isDark ? '#94a3b8' : '#6b7280' }}
             aria-label="Toggle theme"
+            style={{ padding: '8px', border: 'none', background: 'transparent', color: isDark ? '#94a3b8' : '#6b7280', cursor: 'pointer', display: 'flex' }}
           >
             {isDark ? <Sun size={18} /> : <Moon size={18} />}
           </button>
@@ -193,49 +238,65 @@ export default function Navbar({ profile, sections = {} }) {
             onClick={() => setMobileOpen(!mobileOpen)}
             aria-label="Toggle menu"
             aria-expanded={mobileOpen}
-            className="p-2 rounded-lg"
-            style={{ color: isDark ? '#94a3b8' : '#6b7280' }}
+            style={{ padding: '8px', border: 'none', background: 'transparent', color: isDark ? '#94a3b8' : '#6b7280', cursor: 'pointer', display: 'flex' }}
           >
             {mobileOpen ? <X size={22} /> : <Menu size={22} />}
           </button>
         </div>
       </nav>
 
-      {/* ── Mobile dropdown ─────────────────────────────────────── */}
+      {/* ════════════════ MOBILE DROPDOWN ════════════════ */}
       <div
-        className={`md:hidden overflow-hidden transition-all duration-300 ${
-          mobileOpen ? 'max-h-screen opacity-100' : 'max-h-0 opacity-0'
-        }`}
+        className="md:hidden"
+        style={{
+          overflow: 'hidden',
+          maxHeight: mobileOpen ? '500px' : '0',
+          opacity: mobileOpen ? 1 : 0,
+          transition: 'max-height 0.3s ease, opacity 0.3s ease',
+        }}
       >
-        <div
-          className="border-t"
-          style={{ background: navBg, borderColor: borderCol }}
-        >
-          <ul className="flex flex-col px-4 py-3 gap-1">
-            {[...navLinks, { href: '/blog', label: 'Blog', id: 'blog' }].map((link) => {
+        <div style={{ background: navBg, borderTop: `1px solid ${borderCol}` }}>
+          <ul style={{ listStyle: 'none', margin: 0, padding: '8px 16px 12px', display: 'flex', flexDirection: 'column', gap: '2px' }}>
+            {[...navLinks, { href: '/blog', label: 'Blog', id: 'blog', page: true }].map((link) => {
               const isActive = active === link.id;
+              const mStyle = {
+                display: 'block',
+                padding: '10px 14px',
+                borderRadius: '8px',
+                fontSize: '0.8125rem',
+                fontWeight: 700,
+                letterSpacing: '0.07em',
+                textTransform: 'uppercase',
+                color: isActive ? '#14b8a6' : (isDark ? '#cbd5e1' : '#374151'),
+                background: isActive ? 'rgba(20,184,166,0.08)' : 'transparent',
+                textDecoration: 'none',
+              };
               return (
                 <li key={link.href}>
-                  <a
-                    href={link.href}
-                    onClick={() => setMobileOpen(false)}
-                    className="block rounded-lg px-4 py-2.5 text-sm font-semibold tracking-wide uppercase transition-colors"
-                    style={{
-                      color: isActive ? '#14b8a6' : (isDark ? '#cbd5e1' : '#374151'),
-                      background: isActive ? 'rgba(20,184,166,0.08)' : 'transparent',
-                    }}
-                  >
-                    {link.label}
-                  </a>
+                  {link.page
+                    ? <Link to={link.href} style={mStyle} onClick={() => setMobileOpen(false)}>{link.label}</Link>
+                    : <a href={link.href} style={mStyle} onClick={() => setMobileOpen(false)}>{link.label}</a>
+                  }
                 </li>
               );
             })}
-            <li className="pt-2">
+            <li style={{ paddingTop: '8px' }}>
               <a
                 href="#contact"
                 onClick={() => setMobileOpen(false)}
-                className="block text-center rounded-lg px-4 py-3 text-sm font-bold uppercase tracking-widest text-white"
-                style={{ background: 'linear-gradient(135deg,#14b8a6,#0ea5e9)' }}
+                style={{
+                  display: 'block',
+                  textAlign: 'center',
+                  padding: '11px 16px',
+                  borderRadius: '8px',
+                  fontSize: '0.8125rem',
+                  fontWeight: 800,
+                  letterSpacing: '0.07em',
+                  textTransform: 'uppercase',
+                  color: '#ffffff',
+                  background: 'linear-gradient(135deg,#14b8a6,#0ea5e9)',
+                  textDecoration: 'none',
+                }}
               >
                 Hire Me
               </a>
