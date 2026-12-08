@@ -293,3 +293,125 @@ html[data-theme='light'] ::selection {
 
 html[data-theme='light'] ::-webkit-scrollbar-track { background: #eef0f4; }
 html[data-theme='light'] ::-webkit-scrollbar-thumb { background: #0d9488; }
+
+/* ═══════════════════════════════════════════════════════════════════
+   ADMIN PANEL THEME
+   Applied when <html data-admin="true"> is set by AdminLayout.
+   Overrides the dark portfolio theme with a clean white/slate UI.
+   ═══════════════════════════════════════════════════════════════════ */
+
+html[data-admin='true'] body {
+  background: #f8fafc;
+  color: #1e293b;
+}
+
+/* Background & surfaces */
+html[data-admin='true'] .bg-dark-950,
+html[data-admin='true'] .min-h-screen { background: #f8fafc; }
+
+/* Cards become white with a border */
+html[data-admin='true'] .card {
+  background: #ffffff;
+  border-color: #e2e8f0;
+  color: #1e293b;
+  backdrop-filter: none;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+}
+
+html[data-admin='true'] .card:hover {
+  border-color: #0d9488;
+  box-shadow: 0 4px 12px rgba(13,148,136,0.1);
+}
+
+/* Text */
+html[data-admin='true'] .text-white         { color: #0f172a; }
+html[data-admin='true'] .text-gray-100      { color: #1e293b; }
+html[data-admin='true'] .text-gray-200      { color: #334155; }
+html[data-admin='true'] .text-gray-300      { color: #475569; }
+html[data-admin='true'] .text-gray-400      { color: #64748b; }
+html[data-admin='true'] .text-gray-500      { color: #94a3b8; }
+html[data-admin='true'] .text-gray-600      { color: #94a3b8; }
+html[data-admin='true'] h1, html[data-admin='true'] h2,
+html[data-admin='true'] h3 { color: #0f172a; }
+
+/* Borders */
+html[data-admin='true'] .border-white\/10   { border-color: #e2e8f0; }
+html[data-admin='true'] .border-white\/5    { border-color: #f1f5f9; }
+
+/* Input fields */
+html[data-admin='true'] .input-field {
+  background: #ffffff;
+  border-color: #cbd5e1;
+  color: #0f172a;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+}
+html[data-admin='true'] .input-field:focus {
+  border-color: #0d9488;
+  box-shadow: 0 0 0 3px rgba(13,148,136,0.12);
+}
+html[data-admin='true'] .input-field::placeholder { color: #94a3b8; }
+
+/* Tables */
+html[data-admin='true'] table { background: #ffffff; }
+html[data-admin='true'] thead th {
+  background: #f8fafc;
+  color: #64748b;
+  border-color: #e2e8f0;
+}
+html[data-admin='true'] tbody tr:hover { background: #f8fafc; }
+html[data-admin='true'] tbody td { border-color: #f1f5f9; }
+
+/* Buttons */
+html[data-admin='true'] .btn-primary {
+  background: linear-gradient(135deg, #0d9488, #0891b2);
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba(13,148,136,0.3);
+}
+html[data-admin='true'] .btn-primary:hover {
+  box-shadow: 0 4px 16px rgba(13,148,136,0.4);
+}
+html[data-admin='true'] .btn-outline {
+  border-color: #cbd5e1;
+  background: #ffffff;
+  color: #475569;
+}
+html[data-admin='true'] .btn-outline:hover {
+  border-color: #0d9488;
+  color: #0d9488;
+  background: #f0fdfa;
+}
+
+/* Icon tiles */
+html[data-admin='true'] .icon-tile {
+  background: linear-gradient(135deg, #f0fdfa, #e0f2fe);
+  border-color: #99f6e4;
+  color: #0d9488;
+}
+
+/* Accent */
+html[data-admin='true'] .text-accent        { color: #0d9488; }
+html[data-admin='true'] .text-accent-light  { color: #0d9488; }
+html[data-admin='true'] .bg-accent\/10      { background: #f0fdfa; }
+html[data-admin='true'] .bg-accent\/15      { background: #ccfbf1; }
+html[data-admin='true'] .border-accent\/30  { border-color: #5eead4; }
+
+/* Error / success states */
+html[data-admin='true'] .bg-red-500\/10  { background: #fff1f2; }
+html[data-admin='true'] .text-red-400    { color: #e11d48; }
+html[data-admin='true'] .bg-green-500\/10 { background: #f0fdf4; }
+html[data-admin='true'] .text-green-400  { color: #16a34a; }
+
+/* Select elements */
+html[data-admin='true'] select.input-field {
+  background: #ffffff;
+  color: #0f172a;
+}
+
+/* Checkbox */
+html[data-admin='true'] input[type='checkbox'] {
+  accent-color: #0d9488;
+}
+
+/* Scrollbar */
+html[data-admin='true'] ::-webkit-scrollbar-track { background: #f1f5f9; }
+html[data-admin='true'] ::-webkit-scrollbar-thumb { background: #0d9488; }
