@@ -26,6 +26,7 @@ export default {
       },
       fontFamily: {
         sans: ['Inter', 'system-ui', 'sans-serif'],
+        logo: ['Orbitron', 'system-ui', 'sans-serif'],
       },
       boxShadow: {
         glow: '0 0 24px -6px rgba(20, 184, 166, 0.35)',

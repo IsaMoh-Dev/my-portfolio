@@ -3,27 +3,30 @@ import { Menu, X, Sun, Moon } from 'lucide-react';
 import { useTheme } from '../hooks/useTheme';
 
 const allNavLinks = [
-  { href: '#home', label: 'Home', id: 'home' },
-  { href: '#about', label: 'About', id: 'about' },
-  { href: '#skills', label: 'Skills', id: 'skills' },
-  { href: '#projects', label: 'Projects', id: 'projects' },
+  { href: '#home',         label: 'Home',         id: 'home' },
+  { href: '#about',        label: 'About',        id: 'about' },
+  { href: '#skills',       label: 'Skills',       id: 'skills' },
+  { href: '#projects',     label: 'Projects',     id: 'projects' },
   { href: '#testimonials', label: 'Testimonials', id: 'testimonials' },
-  { href: '#contact', label: 'Contact', id: 'contact' },
+  { href: '#contact',      label: 'Contact',      id: 'contact' },
 ];
 
 export default function Navbar({ profile, sections = {} }) {
-  const [scrolled, setScrolled] = useState(false);
+  const [scrolled, setScrolled]     = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [active, setActive] = useState('home');
-  const sectionsRef = useRef([]);
-  const { theme, toggleTheme } = useTheme();
+  const [active, setActive]         = useState('home');
+  const sectionsRef                  = useRef([]);
+  const { theme, toggleTheme }       = useTheme();
 
   const navLinks = allNavLinks.filter((link) => {
-    if (link.id === 'skills' && !sections.skills) return false;
-    if (link.id === 'projects' && !sections.projects) return false;
+    if (link.id === 'skills'       && !sections.skills)       return false;
+    if (link.id === 'projects'     && !sections.projects)     return false;
     if (link.id === 'testimonials' && !sections.testimonials) return false;
     return true;
   });
+
+  // All desktop items including Blog
+  const allDesktopLinks = [...navLinks, { href: '/blog', label: 'Blog', id: 'blog' }];
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -31,7 +34,6 @@ export default function Navbar({ profile, sections = {} }) {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  // Track which section is currently in view for nav highlighting.
   useEffect(() => {
     sectionsRef.current = navLinks
       .map((link) => document.getElementById(link.id))
@@ -50,47 +52,54 @@ export default function Navbar({ profile, sections = {} }) {
 
     sectionsRef.current.forEach((el) => observer.observe(el));
     return () => observer.disconnect();
-  }, []);
-
-  const name = profile?.name?.split(' ')[0] || 'Portfolio';
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sections.skills, sections.projects, sections.testimonials]);
 
   return (
     <header
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
         scrolled
-          ? 'bg-dark-950/85 backdrop-blur-md border-b border-white/10 shadow-glow-sm'
+          ? 'bg-dark-950/90 backdrop-blur-md border-b border-white/10 shadow-glow-sm'
           : 'bg-transparent'
       }`}
     >
-      <nav className="section-container flex items-center justify-between py-4">
-        <a href="#home" className="text-lg font-bold text-white tracking-tight group">
-          {name}
+      {/* ── Desktop nav ─────────────────────────────────────────────────── */}
+      <nav className="hidden md:grid grid-cols-[auto_1fr_auto] items-center gap-6 px-6 lg:px-10 py-4 max-w-screen-xl mx-auto">
+
+        {/* Logo — left */}
+        <a
+          href="#home"
+          className="font-logo text-xl font-black tracking-[0.18em] select-none group shrink-0"
+          aria-label="Go to top"
+        >
+          <span className="text-white group-hover:text-accent-light transition-colors duration-300">ISA</span>
           <span className="text-gradient">.</span>
         </a>
 
-        <ul className="hidden md:flex items-center gap-1">
-          {navLinks.map((link) => (
+        {/* Nav links — spread equally across the middle */}
+        <ul className="flex items-center justify-evenly">
+          {allDesktopLinks.map((link) => (
             <li key={link.href}>
               <a
                 href={link.href}
-                className={`relative px-3 py-2 text-sm rounded-lg transition-colors ${
-                  active === link.id
-                    ? 'text-accent-light bg-accent/10'
-                    : 'text-gray-400 hover:text-white hover:bg-white/5'
-                }`}
+                className={`
+                  relative px-2 py-1.5 text-sm font-medium tracking-wide transition-colors duration-200
+                  after:absolute after:bottom-0 after:left-1/2 after:-translate-x-1/2
+                  after:h-px after:transition-all after:duration-300
+                  ${active === link.id
+                    ? 'text-accent-light after:w-full after:bg-accent-light'
+                    : 'text-gray-400 hover:text-white after:w-0 hover:after:w-full after:bg-white/40'
+                  }
+                `}
               >
                 {link.label}
               </a>
             </li>
           ))}
-          <li>
-            <a href="/blog" className="relative px-3 py-2 text-sm rounded-lg text-gray-400 hover:text-white hover:bg-white/5 transition-colors">
-              Blog
-            </a>
-          </li>
         </ul>
 
-        <div className="hidden md:flex items-center gap-3">
+        {/* Right actions */}
+        <div className="flex items-center gap-3 shrink-0">
           <button
             type="button"
             onClick={toggleTheme}
@@ -99,10 +108,24 @@ export default function Navbar({ profile, sections = {} }) {
           >
             {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
           </button>
-          <a href="#contact" className="btn-primary text-sm py-2 px-4">Hire Me</a>
+          <a href="#contact" className="btn-primary text-sm py-2 px-5">
+            Hire Me
+          </a>
         </div>
+      </nav>
 
-        <div className="md:hidden flex items-center gap-1">
+      {/* ── Mobile nav bar ───────────────────────────────────────────────── */}
+      <nav className="md:hidden flex items-center justify-between px-4 py-4">
+        <a
+          href="#home"
+          className="font-logo text-lg font-black tracking-[0.18em]"
+          aria-label="Go to top"
+        >
+          <span className="text-white">ISA</span>
+          <span className="text-gradient">.</span>
+        </a>
+
+        <div className="flex items-center gap-1">
           <button
             type="button"
             onClick={toggleTheme}
@@ -113,19 +136,20 @@ export default function Navbar({ profile, sections = {} }) {
           </button>
           <button
             type="button"
-            className="md:hidden p-2 text-gray-400 hover:text-accent-light transition-colors"
             onClick={() => setMobileOpen(!mobileOpen)}
             aria-label="Toggle menu"
             aria-expanded={mobileOpen}
+            className="p-2 text-gray-400 hover:text-accent-light transition-colors"
           >
             {mobileOpen ? <X size={22} /> : <Menu size={22} />}
           </button>
         </div>
       </nav>
 
+      {/* ── Mobile dropdown ──────────────────────────────────────────────── */}
       <div
         className={`md:hidden overflow-hidden transition-all duration-300 ${
-          mobileOpen ? 'max-h-80 opacity-100' : 'max-h-0 opacity-0'
+          mobileOpen ? 'max-h-96 opacity-100' : 'max-h-0 opacity-0'
         }`}
       >
         <div className="mx-4 mb-3 rounded-xl border border-white/10 bg-dark-900/95 backdrop-blur-md shadow-glow-sm">
@@ -134,33 +158,33 @@ export default function Navbar({ profile, sections = {} }) {
               <li key={link.href}>
                 <a
                   href={link.href}
-                  className={`block rounded-lg px-3 py-2.5 text-sm transition-colors ${
+                  onClick={() => setMobileOpen(false)}
+                  className={`block rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
                     active === link.id
                       ? 'text-accent-light bg-accent/10'
                       : 'text-gray-400 hover:text-white hover:bg-white/5'
                   }`}
-                  onClick={() => setMobileOpen(false)}
                 >
                   {link.label}
                 </a>
               </li>
             ))}
-            <li className="pt-1">
-              <a
-                href="#contact"
-                className="block text-center rounded-lg px-3 py-2.5 text-sm font-semibold text-dark-950 bg-gradient-to-r from-accent to-cyan-glow"
-                onClick={() => setMobileOpen(false)}
-              >
-                Hire Me
-              </a>
-            </li>
             <li>
               <a
                 href="/blog"
-                className="block rounded-lg px-3 py-2.5 text-sm text-gray-400 hover:text-white hover:bg-white/5"
                 onClick={() => setMobileOpen(false)}
+                className="block rounded-lg px-3 py-2.5 text-sm font-medium text-gray-400 hover:text-white hover:bg-white/5"
               >
                 Blog
+              </a>
+            </li>
+            <li className="pt-1 pb-1">
+              <a
+                href="#contact"
+                onClick={() => setMobileOpen(false)}
+                className="block text-center rounded-lg px-3 py-2.5 text-sm font-semibold text-dark-950 bg-gradient-to-r from-accent to-cyan-glow"
+              >
+                Hire Me
               </a>
             </li>
           </ul>
