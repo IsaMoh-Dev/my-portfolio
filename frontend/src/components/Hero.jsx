@@ -43,6 +43,22 @@ export default function Hero({ profile }) {
     profile?.name?.split(' ').map((n) => n[0]).join('').slice(0, 2) || '?';
   const showAvatar = profile?.avatar && !avatarFailed;
 
+  // Ensure the CV URL always downloads as a proper PDF.
+  // Cloudinary raw uploads lack a .pdf extension — we add fl_attachment and
+  // the extension so browsers handle them correctly.
+  const cvUrl = (() => {
+    const raw = profile?.resumeUrl;
+    if (!raw) return null;
+    // Already a proper PDF URL — leave it alone
+    if (raw.endsWith('.pdf')) return raw;
+    // Cloudinary raw URL — inject fl_attachment and append .pdf
+    if (raw.includes('cloudinary.com') && raw.includes('/upload/')) {
+      const withFlag = raw.replace('/upload/', '/upload/fl_attachment/');
+      return withFlag.endsWith('.pdf') ? withFlag : `${withFlag}.pdf`;
+    }
+    return raw;
+  })();
+
   return (
     <section id="home" className="relative min-h-screen flex items-center pt-24 pb-16 hero-gradient overflow-hidden">
       {/* Decorative background */}
@@ -87,9 +103,10 @@ export default function Hero({ profile }) {
             <div className="flex flex-wrap gap-4 mb-8">
               <a href="#projects" className="btn-primary">View Projects</a>
               <a href="#contact" className="btn-outline">Contact Me</a>
-              {profile?.resumeUrl && (
+              {cvUrl && (
                 <a
-                  href={profile.resumeUrl}
+                  href={cvUrl}
+                  download={`${profile?.name ? profile.name.replace(/\s+/g, '_') : 'CV'}_Resume.pdf`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="btn-outline"

@@ -230,18 +230,37 @@ export const uploadMedia = async (req, res) => {
     const cloudinary = configureCloudinary();
     const isImage = req.file.mimetype.startsWith('image/');
 
+    const isPdf = req.file.mimetype === 'application/pdf';
+
+    const uploadOptions = {
+      folder: 'portfolio',
+      resource_type: isImage ? 'image' : 'raw',
+    };
+
+    // For PDFs: tell Cloudinary to serve them with the correct Content-Type
+    // so browsers recognise and open them as PDF files.
+    if (isPdf) {
+      uploadOptions.format = 'pdf';
+      uploadOptions.flags = 'attachment';
+    }
+
     const result = await new Promise((resolve, reject) => {
       const stream = cloudinary.uploader.upload_stream(
-        {
-          folder: 'portfolio',
-          resource_type: isImage ? 'image' : 'raw',
-        },
+        uploadOptions,
         (error, uploaded) => (error ? reject(error) : resolve(uploaded))
       );
       stream.end(req.file.buffer);
     });
 
-    res.status(201).json({ url: result.secure_url, publicId: result.public_id });
+    // For PDFs already on Cloudinary, transform the URL so it always
+    // delivers with fl_attachment (forces download) and the .pdf extension.
+    let url = result.secure_url;
+    if (isPdf && !url.endsWith('.pdf')) {
+      url = url.replace('/upload/', '/upload/fl_attachment/');
+      if (!url.includes('.pdf')) url += '.pdf';
+    }
+
+    res.status(201).json({ url, publicId: result.public_id });
   } catch (error) {
     res.status(500).json({ message: error.message || 'Upload failed' });
   }
