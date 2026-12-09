@@ -37,6 +37,7 @@ export default function ProfileForm() {
           bio: p.bio || '',
           avatar: p.avatar || '',
           email: p.email || '',
+          phone: p.phone || '',
           location: p.location || '',
           resumeUrl: p.resumeUrl || '',
           social: {

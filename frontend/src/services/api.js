@@ -13,6 +13,22 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
+// Auto-logout on expired/invalid token
+api.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    if (error.response?.status === 401) {
+      // Only clear token and redirect if we're inside the admin section
+      if (window.location.pathname.startsWith('/admin') &&
+          !window.location.pathname.endsWith('/login')) {
+        localStorage.removeItem('adminToken');
+        window.location.href = '/admin/login';
+      }
+    }
+    return Promise.reject(error);
+  }
+);
+
 // ── Public ──────────────────────────────────────────────────────────────────
 export const getProfile = () => api.get('/profile');
 export const getProjects = () => api.get('/projects');

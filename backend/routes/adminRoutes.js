@@ -90,7 +90,7 @@ router.put(
   [
     body('name').optional().trim().isLength({ max: 120 }),
     body('title').optional().trim().isLength({ max: 120 }),
-    body('email').optional().trim().isEmail().withMessage('Valid email required'),
+    body('email').optional({ checkFalsy: true }).trim().isEmail().withMessage('Valid email required'),
     body('avatar').optional({ checkFalsy: true }).isURL().withMessage('Avatar must be a URL'),
     body('resumeUrl').optional({ checkFalsy: true }).isURL().withMessage('Resume must be a URL'),
     body('phone').optional().trim().isLength({ max: 30 }),
