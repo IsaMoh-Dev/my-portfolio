@@ -229,15 +229,24 @@ export const uploadMedia = async (req, res) => {
   try {
     const cloudinary = configureCloudinary();
     const isImage = req.file.mimetype.startsWith('image/');
+    const isPdf = req.file.mimetype === 'application/pdf';
+
+    const uploadOptions = {
+      folder: 'portfolio',
+      resource_type: isImage ? 'image' : 'raw',
+      type: 'upload',
+    };
+
+    // For PDFs: store with explicit .pdf extension so the URL is usable
+    // and browsers recognise the file type on download.
+    if (isPdf) {
+      uploadOptions.format = 'pdf';
+      uploadOptions.public_id = `cv_${Date.now()}`;
+    }
 
     const result = await new Promise((resolve, reject) => {
       const stream = cloudinary.uploader.upload_stream(
-        {
-          folder: 'portfolio',
-          resource_type: isImage ? 'image' : 'raw',
-          access_mode: 'public',   // ensure the file is publicly accessible
-          type: 'upload',          // 'upload' type is always public
-        },
+        uploadOptions,
         (error, uploaded) => (error ? reject(error) : resolve(uploaded))
       );
       stream.end(req.file.buffer);
