@@ -44,6 +44,18 @@ if (isProduction) {
   app.set('trust proxy', 1);
 }
 
+// ── Force HTTPS in production ──────────────────────────────────────────────────
+// Render terminates SSL at the load balancer level and forwards requests over
+// HTTP internally. The x-forwarded-proto header tells us the original scheme.
+if (isProduction) {
+  app.use((req, res, next) => {
+    if (req.headers['x-forwarded-proto'] !== 'https') {
+      return res.redirect(301, `https://${req.headers.host}${req.url}`);
+    }
+    next();
+  });
+}
+
 // ── Database ───────────────────────────────────────────────────────────────────
 connectDB();
 
