@@ -235,6 +235,8 @@ export const uploadMedia = async (req, res) => {
         {
           folder: 'portfolio',
           resource_type: isImage ? 'image' : 'raw',
+          access_mode: 'public',   // ensure the file is publicly accessible
+          type: 'upload',          // 'upload' type is always public
         },
         (error, uploaded) => (error ? reject(error) : resolve(uploaded))
       );
