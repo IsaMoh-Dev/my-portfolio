@@ -22,8 +22,9 @@ export default function Navbar({ profile, sections = {} }) {
   const dark = theme === 'dark';
   const isHome = location.pathname === '/';
 
-  // Filter out sections that don't exist on the page
+  // Filter out sections that don't exist — only on the home page
   const links = BASE_LINKS.filter((l) => {
+    if (!isHome) return true; // show all links on sub-pages
     if (l.id === 'skills'   && !sections.skills)   return false;
     if (l.id === 'projects' && !sections.projects)  return false;
     return true;
