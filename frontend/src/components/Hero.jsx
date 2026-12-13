@@ -71,13 +71,13 @@ export default function Hero({ profile }) {
   };
 
   return (
-    <section id="home" className="relative min-h-screen flex items-center pt-24 pb-16 hero-gradient overflow-hidden">
+    <section id="home" className="relative min-h-screen flex items-center pt-24 pb-4 hero-gradient overflow-hidden">
       {/* Decorative background */}
       <div className="absolute inset-0 grid-pattern" aria-hidden="true" />
       <div className="glow-orb w-96 h-96 bg-accent/10 top-[-10%] right-[-5%]" aria-hidden="true" />
       <div className="glow-orb w-72 h-72 bg-primary-600/10 bottom-[-15%] left-[-10%]" aria-hidden="true" />
 
-      <div className="relative section-container py-16">
+      <div className="relative section-container py-8">
         <div className="grid lg:grid-cols-[1fr_auto] gap-12 lg:gap-20 items-center max-w-6xl mx-auto">
           <div className="animate-fade-in-up">
             <p className="inline-flex items-center gap-2.5 mb-5 text-sm font-medium text-slate-600 rounded-full border border-teal-200 bg-teal-50 px-4 py-1.5">
@@ -155,7 +155,7 @@ export default function Hero({ profile }) {
         </div>
 
         {/* Scroll indicator */}
-        <div className="hidden sm:flex justify-center mt-16" aria-hidden="true">
+        <div className="hidden sm:flex justify-center mt-6" aria-hidden="true">
           <a href="#about" className="flex flex-col items-center gap-2 text-gray-600 hover:text-accent transition-colors">
             <span className="text-xs tracking-widest uppercase">Scroll</span>
             <span className="block w-px h-10 bg-gradient-to-b from-accent/60 to-transparent animate-blink" />
