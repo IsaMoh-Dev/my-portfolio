@@ -1,14 +1,14 @@
 import {
   Code2, Globe, Smartphone, Database, Bot, Paintbrush,
   Server, ShoppingCart, BarChart3, Shield, Wrench, Layers,
-  Zap, Cloud, FileCode, Cpu,
+  Zap, Cloud, FileCode, Cpu, GraduationCap,
 } from 'lucide-react';
 
 // Map icon name string → Lucide component
 const ICON_MAP = {
   Code2, Globe, Smartphone, Database, Bot, Paintbrush,
   Server, ShoppingCart, BarChart3, Shield, Wrench, Layers,
-  Zap, Cloud, FileCode, Cpu,
+  Zap, Cloud, FileCode, Cpu, GraduationCap,
 };
 
 function ServiceIcon({ name }) {

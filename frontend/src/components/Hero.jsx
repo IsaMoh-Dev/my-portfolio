@@ -154,13 +154,7 @@ export default function Hero({ profile }) {
           </div>
         </div>
 
-        {/* Scroll indicator */}
-        <div className="hidden sm:flex justify-center mt-6" aria-hidden="true">
-          <a href="#about" className="flex flex-col items-center gap-2 text-gray-600 hover:text-accent transition-colors">
-            <span className="text-xs tracking-widest uppercase">Scroll</span>
-            <span className="block w-px h-10 bg-gradient-to-b from-accent/60 to-transparent animate-blink" />
-          </a>
-        </div>
+        {/* Scroll indicator removed */}
       </div>
     </section>
   );

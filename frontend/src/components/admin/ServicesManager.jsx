@@ -4,21 +4,22 @@ import { getServices, createService, updateService, deleteService } from '../../
 
 // Available Lucide icon names for services
 const ICON_OPTIONS = [
-  { value: 'Code2',        label: '💻 Web Development' },
-  { value: 'Globe',        label: '🌐 Full Stack' },
-  { value: 'Smartphone',  label: '📱 Mobile App' },
-  { value: 'Database',    label: '🗄️ Database' },
-  { value: 'Bot',         label: '🤖 AI / ML' },
-  { value: 'Paintbrush',  label: '🎨 UI/UX Design' },
-  { value: 'Server',      label: '🖥️ Backend / API' },
-  { value: 'ShoppingCart',label: '🛒 E-Commerce' },
-  { value: 'BarChart3',   label: '📊 Analytics' },
-  { value: 'Shield',      label: '🔒 Security' },
-  { value: 'Wrench',      label: '🔧 Maintenance' },
-  { value: 'Cloud',       label: '☁️ Cloud / DevOps' },
-  { value: 'FileCode',    label: '📄 Code Review' },
-  { value: 'Cpu',         label: '⚡ Performance' },
-  { value: 'Layers',      label: '🗂️ Other' },
+  { value: 'Code2',          label: '💻 Web Development' },
+  { value: 'Globe',          label: '🌐 Full Stack' },
+  { value: 'Smartphone',     label: '📱 Mobile App' },
+  { value: 'Database',       label: '🗄️ Database' },
+  { value: 'Bot',            label: '🤖 AI / ML' },
+  { value: 'Paintbrush',     label: '🎨 UI/UX Design' },
+  { value: 'Server',         label: '🖥️ Backend / API' },
+  { value: 'ShoppingCart',   label: '🛒 E-Commerce' },
+  { value: 'BarChart3',      label: '📊 Analytics' },
+  { value: 'Shield',         label: '🔒 Security' },
+  { value: 'Wrench',         label: '🔧 Maintenance' },
+  { value: 'Cloud',          label: '☁️ Cloud / DevOps' },
+  { value: 'FileCode',       label: '📄 Code Review' },
+  { value: 'Cpu',            label: '⚡ Performance' },
+  { value: 'GraduationCap',  label: '🎓 Education' },
+  { value: 'Layers',         label: '🗂️ Other' },
 ];
 
 const emptyService = { title: '', description: '', icon: 'Code2', featured: false, order: 0 };
