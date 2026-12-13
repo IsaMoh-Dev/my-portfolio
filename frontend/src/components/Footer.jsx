@@ -1,4 +1,5 @@
 import { Github, Linkedin, Twitter, Mail, ArrowUp, MapPin, Send, Instagram, Youtube, Globe, Phone } from 'lucide-react';
+import { useLocation } from 'react-router-dom';
 
 const SOCIAL_ICONS = [
   { key: 'github',    icon: Github,    label: 'GitHub' },
@@ -14,6 +15,8 @@ const SOCIAL_ICONS = [
 export default function Footer({ profile }) {
   const year = new Date().getFullYear();
   const social = profile?.social || {};
+  const location = useLocation();
+  const isHome = location.pathname === '/';
 
   return (
     <footer style={{ background: '#1a2340', color: '#e2e8f0' }}>
@@ -54,14 +57,22 @@ export default function Footer({ profile }) {
               Quick Links
             </h3>
             <ul className="space-y-2.5">
-              {['#home', '#about', '#services', '#skills', '#projects', '#contact'].map((href) => (
+              {[
+                { href: '/#home',     label: 'Home' },
+                { href: '/#about',    label: 'About' },
+                { href: '/services',  label: 'Services' },
+                { href: '/#skills',   label: 'Skills' },
+                { href: '/#projects', label: 'Projects' },
+                { href: '/#contact',  label: 'Contact' },
+                { href: '/blog',      label: 'Blog' },
+              ].map(({ href, label }) => (
                 <li key={href}>
                   <a
                     href={href}
                     className="text-sm transition-colors hover:text-teal-400"
                     style={{ color: '#94a3b8' }}
                   >
-                    {href.replace('#', '').replace(/^\w/, (c) => c.toUpperCase())}
+                    {label}
                   </a>
                 </li>
               ))}
@@ -112,7 +123,7 @@ export default function Footer({ profile }) {
         <div className="section-container max-w-6xl py-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs" style={{ color: '#64748b' }}>
           <p>© {year} {profile?.name || 'Portfolio'}. All rights reserved.</p>
           <a
-            href="#home"
+            href={isHome ? '#home' : '/'}
             aria-label="Back to top"
             className="p-2 rounded-lg transition-all hover:-translate-y-1"
             style={{ background: 'rgba(20,184,166,0.15)', color: '#14b8a6' }}

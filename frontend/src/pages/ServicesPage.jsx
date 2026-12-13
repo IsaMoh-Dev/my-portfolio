@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import {
   Code2, Globe, Smartphone, Database, Bot, Paintbrush,
   Server, ShoppingCart, BarChart3, Shield, Wrench, Layers,
-  Zap, Cloud, FileCode, Cpu, ArrowLeft, ArrowRight,
+  Zap, Cloud, FileCode, Cpu, ArrowLeft, ArrowRight, GraduationCap,
 } from 'lucide-react';
 import { useFetch } from '../hooks/useFetch';
 import { usePageMeta } from '../hooks/usePageMeta';
@@ -16,7 +16,7 @@ import { getProfile } from '../services/api';
 const ICON_MAP = {
   Code2, Globe, Smartphone, Database, Bot, Paintbrush,
   Server, ShoppingCart, BarChart3, Shield, Wrench, Layers,
-  Zap, Cloud, FileCode, Cpu,
+  Zap, Cloud, FileCode, Cpu, GraduationCap,
 };
 
 function ServiceIcon({ name }) {
@@ -113,9 +113,9 @@ export default function ServicesPage() {
             Have a project in mind? Let's discuss how I can help bring your vision to life.
           </p>
           <div className="flex flex-wrap justify-center gap-4">
-            <Link to="/#contact" className="btn-primary">
+            <a href="/#contact" className="btn-primary">
               Get In Touch <ArrowRight size={16} />
-            </Link>
+            </a>
             <Link to="/" className="btn-outline">
               <ArrowLeft size={16} /> Back to Portfolio
             </Link>

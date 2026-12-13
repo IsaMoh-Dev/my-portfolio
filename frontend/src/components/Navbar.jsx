@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { Menu, X, Sun, Moon } from 'lucide-react';
 import { useTheme } from '../hooks/useTheme';
 
@@ -18,7 +18,9 @@ export default function Navbar({ profile, sections = {} }) {
   const [active, setActive] = useState('home');
   const obsRef              = useRef([]);
   const { theme, toggleTheme } = useTheme();
+  const location            = useLocation();
   const dark = theme === 'dark';
+  const isHome = location.pathname === '/';
 
   // Filter out sections that don't exist on the page
   const links = BASE_LINKS.filter((l) => {
@@ -27,9 +29,9 @@ export default function Navbar({ profile, sections = {} }) {
     return true;
   });
 
-  // Track active section
+  // Track active section (only on home page)
   useEffect(() => {
-    if (!('IntersectionObserver' in window)) return;
+    if (!isHome || !('IntersectionObserver' in window)) return;
     obsRef.current = links
       .filter((l) => !l.page)
       .map((l) => document.getElementById(l.id))
@@ -42,18 +44,23 @@ export default function Navbar({ profile, sections = {} }) {
     obsRef.current.forEach((el) => obs.observe(el));
     return () => obs.disconnect();
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sections.skills, sections.projects]);
+  }, [isHome, sections.skills, sections.projects]);
 
   /* ─── styles ─────────────────────────────────────────── */
   const bg       = dark ? '#0c0e1a' : '#ffffff';
   const border   = dark ? 'rgba(255,255,255,0.08)' : '#e8edf5';
   const logoClr  = dark ? '#f1f5f9' : '#1a2340';
-  const baseClr  = dark ? '#94a3b8' : '#4b5563';
-  const actClr   = '#14b8a6';
+
+  // For hash links: on sub-pages prefix with '/' so they navigate home first
+  const resolveHref = (link) => {
+    if (link.page) return link.href;
+    if (!isHome) return `/${link.href}`;
+    return link.href;
+  };
 
   /* ─── single link item ───────────────────────────────── */
   const NavItem = ({ link, onClick }) => {
-    const isActive = active === link.id;
+    const isActive = isHome && active === link.id;
     const cls = `
       inline-flex items-center px-3 lg:px-4
       text-xs font-bold tracking-widest uppercase
@@ -69,8 +76,10 @@ export default function Navbar({ profile, sections = {} }) {
     if (link.page) {
       return <Link to={link.href} className={cls} onClick={onClick}>{link.label}</Link>;
     }
-    return <a href={link.href} className={cls} onClick={onClick}>{link.label}</a>;
+    return <a href={resolveHref(link)} className={cls} onClick={onClick}>{link.label}</a>;
   };
+
+  const logoHref = isHome ? '#home' : '/';
 
   return (
     <header
@@ -82,7 +91,7 @@ export default function Navbar({ profile, sections = {} }) {
 
         {/* Logo — fixed width so links can be truly centered */}
         <a
-          href="#home"
+          href={logoHref}
           className="font-logo font-black tracking-widest text-xl flex items-center shrink-0"
           style={{ color: logoClr, textDecoration: 'none', minWidth: '80px' }}
         >
@@ -108,7 +117,7 @@ export default function Navbar({ profile, sections = {} }) {
             {dark ? <Sun size={16} /> : <Moon size={16} />}
           </button>
           <a
-            href="#contact"
+            href={isHome ? '#contact' : '/#contact'}
             className="flex items-center h-9 px-5 rounded-lg text-xs font-black tracking-widest uppercase text-white shrink-0"
             style={{ background: 'linear-gradient(135deg,#14b8a6,#0ea5e9)', boxShadow: '0 3px 10px rgba(20,184,166,0.3)', textDecoration: 'none' }}
           >
@@ -120,7 +129,7 @@ export default function Navbar({ profile, sections = {} }) {
       {/* ─── MOBILE bar (below md) ───────────────────────── */}
       <div className="flex md:hidden items-center justify-between h-14 px-4">
         <a
-          href="#home"
+          href={logoHref}
           className="font-logo font-black tracking-widest text-lg"
           style={{ color: logoClr, textDecoration: 'none' }}
         >
@@ -166,7 +175,7 @@ export default function Navbar({ profile, sections = {} }) {
               : <a key={link.href} href={link.href} className={cls} onClick={() => setOpen(false)}>{link.label}</a>;
           })}
           <a
-            href="#contact"
+            href={isHome ? '#contact' : '/#contact'}
             className="mx-4 my-3 py-3 rounded-lg text-center text-sm font-black tracking-widest uppercase text-white"
             style={{ background: 'linear-gradient(135deg,#14b8a6,#0ea5e9)', textDecoration: 'none' }}
             onClick={() => setOpen(false)}

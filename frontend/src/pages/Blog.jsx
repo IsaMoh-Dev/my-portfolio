@@ -2,11 +2,14 @@ import { Link } from 'react-router-dom';
 import { Calendar, Tag, ArrowRight, BookOpen } from 'lucide-react';
 import { useFetch } from '../hooks/useFetch';
 import { usePageMeta } from '../hooks/usePageMeta';
-import { getBlogPosts } from '../services/api';
+import { getBlogPosts, getProfile } from '../services/api';
 import LoadingSpinner from '../components/LoadingSpinner';
+import Navbar from '../components/Navbar';
+import Footer from '../components/Footer';
 
 export default function Blog() {
   const { data: posts, loading, error } = useFetch(getBlogPosts);
+  const { data: profile } = useFetch(getProfile);
 
   usePageMeta({
     title: 'Blog | Isa Mohammed',
@@ -25,6 +28,7 @@ export default function Blog() {
 
   return (
     <div className="min-h-screen bg-dark-950">
+      <Navbar profile={profile} sections={{}} />
       <div className="hero-gradient relative">
         <div className="absolute inset-0 grid-pattern" aria-hidden="true" />
         <div className="section-container max-w-4xl py-24 relative">
@@ -99,6 +103,7 @@ export default function Blog() {
           </div>
         )}
       </div>
+      <Footer profile={profile} />
     </div>
   );
 }

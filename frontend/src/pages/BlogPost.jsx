@@ -2,12 +2,15 @@ import { useParams, Link } from 'react-router-dom';
 import { ArrowLeft, Calendar, Tag } from 'lucide-react';
 import { useFetch } from '../hooks/useFetch';
 import { usePageMeta } from '../hooks/usePageMeta';
-import { getBlogPost } from '../services/api';
+import { getBlogPost, getProfile } from '../services/api';
 import LoadingSpinner from '../components/LoadingSpinner';
+import Navbar from '../components/Navbar';
+import Footer from '../components/Footer';
 
 export default function BlogPost() {
   const { slug } = useParams();
   const { data: post, loading, error } = useFetch(() => getBlogPost(slug), [slug]);
+  const { data: profile } = useFetch(getProfile);
 
   usePageMeta(
     post
@@ -36,6 +39,7 @@ export default function BlogPost() {
 
   return (
     <div className="min-h-screen bg-dark-950">
+      <Navbar profile={profile} sections={{}} />
       <div className="hero-gradient relative">
         <div className="absolute inset-0 grid-pattern" aria-hidden="true" />
         <div className="section-container max-w-3xl py-24 relative">
@@ -94,6 +98,7 @@ export default function BlogPost() {
           ))}
         </div>
       </article>
+      <Footer profile={profile} />
     </div>
   );
 }
