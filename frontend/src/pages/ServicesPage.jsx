@@ -49,11 +49,6 @@ export default function ServicesPage() {
         }}
       >
         <div className="section-container max-w-6xl">
-          <div className="flex items-center gap-2 text-sm mb-4" style={{ color: '#94a3b8' }}>
-            <Link to="/" className="hover:text-teal-400 transition-colors">Home</Link>
-            <span>/</span>
-            <span style={{ color: '#14b8a6' }}>Services</span>
-          </div>
           <h1 className="text-4xl sm:text-5xl font-black mb-4" style={{ color: '#ffffff' }}>
             My <span className="text-gradient">Services</span>
           </h1>
