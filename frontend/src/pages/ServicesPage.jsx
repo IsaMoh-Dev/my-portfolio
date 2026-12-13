@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 import { useFetch } from '../hooks/useFetch';
 import { usePageMeta } from '../hooks/usePageMeta';
+import { useReveal } from '../hooks/useReveal';
 import { getServices } from '../services/api';
 import LoadingSpinner from '../components/LoadingSpinner';
 import Navbar from '../components/Navbar';
@@ -29,6 +30,7 @@ export default function ServicesPage() {
   const { data: profile } = useFetchProfile(getProfile);
   const { data: services, loading, error } = useFetch(getServices);
 
+  useReveal();
   usePageMeta({
     title: 'Services | Isa Mohammed',
     description: 'Professional web development and software services offered by Isa Mohammed.',
@@ -81,10 +83,9 @@ export default function ServicesPage() {
               {services.map((service, i) => (
                 <div
                   key={service._id}
-                  className="card reveal"
+                  className="card"
                   style={{
                     padding: '32px',
-                    transitionDelay: `${(i % 3) * 0.08}s`,
                   }}
                 >
                   <div className="icon-tile mb-6" style={{ display: 'inline-flex' }}>
