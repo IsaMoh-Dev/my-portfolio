@@ -92,6 +92,8 @@ app.use(
       if (!isProduction) return callback(null, true);
       // Allow any onrender.com subdomain (covers same-service requests)
       if (origin.endsWith('.onrender.com')) return callback(null, true);
+      // Allow any vercel.app subdomain
+      if (origin.endsWith('.vercel.app')) return callback(null, true);
       callback(new Error('Not allowed by CORS'));
     },
     credentials: true,
